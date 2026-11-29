@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-24",
+ "updated": "2026-11-29",
  "categories": [
   "Program and slides",
   "Posters",
@@ -369,7 +369,7 @@
    "owner": "CU (Dr. Vipada, Soorathep)",
    "due": "2026-11-25",
    "status": "todo",
-   "note": "Program book 500 (about 50 pages, titles only), name badges 700, QR boards for 8 session rooms, poster number stickers, staff T-shirts 50, bags 700. Action Plan 23 Nov, item 1"
+   "note": "Program book 500 (about 50 pages, titles only), name badges 700, QR boards for 8 session rooms, poster number stickers, staff T-shirts 50, bags 700. Action Plan 23 Nov, item 1. 29 Nov: staff shirts are polo shirts (charcoal grey, orange embroidery), budget THB 350 each, 50 shirts = THB 17,500"
   },
   {
    "id": 41,
@@ -460,6 +460,15 @@
    "due": "2026-11-24",
    "status": "done",
    "note": "Decided 24 Nov: on-site printing dropped (thermal printers cannot print colour). Pre-print all badges in colour (Action Plan item 1), sort them by surname into desks, and use a paper sign-in sheet. Keep blank badges for on-site registrations and name corrections"
+  },
+  {
+   "id": 51,
+   "title": "Order 50 staff polo shirts (charcoal grey, orange embroidery), THB 350 each",
+   "category": "Student staff",
+   "owner": "CU (Dr. Vipada, Soorathep)",
+   "due": "2026-12-04",
+   "status": "todo",
+   "note": "Decided 29 Nov. Sizes from staff-admin.html (CSV). Still to confirm: STAFF or MCARE CREW wording, and organizer logo files. Design: canvas \"MCARE 2026 Staff T-shirt\", polo board"
   }
  ]
 }

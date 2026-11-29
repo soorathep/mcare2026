@@ -103,12 +103,36 @@
    "title": "Contact",
    "items": [
     {
+     "label": "Secretariat",
+     "text": "secretariat@mcare2026.org · +82-2-6487-8156 (Mybit Co., Ltd.)",
+     "link": "mailto:secretariat@mcare2026.org"
+    },
+    {
+     "label": "Official website",
+     "text": "www.mcare2026.org",
+     "link": "https://www.mcare2026.org"
+    },
+    {
      "label": "Organizers",
-     "text": ""
+     "text": "Host: Korean Institute of Chemical Engineers (KIChE). Co-hosts: The American Ceramic Society, POSTECH and Chulalongkorn University"
     },
     {
      "label": "Emergency",
      "text": ""
+    }
+   ]
+  },
+  {
+   "title": "Publications",
+   "items": [
+    {
+     "label": "Special issues",
+     "text": "Selected papers will be published in special issues of Applied Surface Science, Inorganic Chemistry Frontiers, Journal of the American Ceramic Society, Chemical Engineering Journal, Advanced Energy & Sustainability Research, Advanced Science, Advanced Sustainable Systems, Solar RRL and Small Science"
+    },
+    {
+     "label": "Journal details",
+     "text": "Submission guide on the official website",
+     "link": "https://www.mcare2026.org/sub03/paper.html"
     }
    ]
   },
@@ -125,7 +149,7 @@
     },
     {
      "label": "Feedback",
-     "text": "A 5-minute anonymous survey opens on the last day.",
+     "text": "An 8-minute anonymous survey opens on Wed 16 Dec. When you finish, show the QR code at the registration desk to collect a thank-you gift.",
      "link": "survey.html"
     }
    ]
