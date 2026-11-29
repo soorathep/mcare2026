@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MCARE 2026 Name Stickers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F6E6B;--ink:#1C242B;--slate:#66727C;--mist:#B9C1C6;--paper:#F3F0EB;--line:#E6E2DA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+.ui{max-width:760px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-family:"Space Grotesk",Inter,sans-serif;font-size:24px}
+.card{background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+input{min-height:44px;border:1px solid var(--mist);border-radius:10px;padding:0 12px;font:400 16px Inter,sans-serif}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{min-height:44px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--mist)}
+.list{font-size:14px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item small{color:var(--slate)}
+.hint{font-size:13px;color:var(--slate);margin:0;line-height:1.5}
+/* A4 sheet: 2 columns x 7 rows of 90 x 38 mm stickers with cut lines */
+.sheet{display:none}
+.page{width:210mm;height:297mm;padding:9.5mm 10mm;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:38mm;column-gap:10mm;row-gap:2mm;page-break-after:always;background:#fff}
+.lab{border:0.2mm dashed #999;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2mm 4mm;overflow:hidden}
+.lab .n{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;line-height:1.05;color:#000}
+.lab .a{font-size:3.4mm;margin-top:1.6mm;line-height:1.2;color:#000}
+.lab .c{font-size:3.1mm;margin-top:1mm;font-weight:600;color:#000}
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .ui{display:none}
+  .sheet{display:block}
+}
+</style>
+</head>
+<body>
+<div class="ui">
+<h1>Name stickers for blank badges</h1>
+<p class="hint">For on-site registrations and name corrections. Add names, then print on a plain A4 sticker sheet (A4, no margins, actual size / 100%). Each sticker is 90 × 38 mm, 14 per sheet; cut along the dashed lines. Names stay in this browser only and are not sent anywhere.</p>
+<form class="card" id="f">
+<label>Name <input id="n" required autocomplete="off" placeholder="e.g. Jiyeon KIM"></label>
+<div class="row">
+<label>Affiliation <input id="a" autocomplete="off" placeholder="e.g. Chonnam National University"></label>
+<label>Country <input id="c" autocomplete="off" placeholder="e.g. Republic of Korea"></label>
+</div>
+<button type="submit">Add to sheet</button>
+</form>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+<b id="count">0 stickers</b>
+<span style="display:flex;gap:8px;flex-wrap:wrap">
+<label style="flex-direction:row;align-items:center;gap:6px;font-weight:400">Start at sticker <input id="skip" type="number" min="1" max="14" value="1" style="width:70px;min-height:36px"></label>
+<button class="ghost" type="button" id="clear">Clear printed</button>
+<button type="button" id="print">Print</button>
+</span>
+</div>
+<div class="list" id="list"></div>
+<p class="hint">"Start at sticker" lets you reuse a half-used sheet: 1 = top left, 2 = top right, 3 = second row left, and so on.</p>
+</div>
+</div>
+<div class="sheet" id="sheet"></div>
+<script>
+(function(){
+"use strict";
+var KEY = 'mcare2026-stickers', L = [];
+try { L = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch(e){ L = []; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(L)); } catch(e){} }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function size(n){ var k = n.length; return k <= 16 ? 8.5 : k <= 22 ? 7 : k <= 30 ? 5.8 : 4.8; }
+function draw(){
+  document.getElementById('count').textContent = L.length + (L.length === 1 ? ' sticker' : ' stickers');
+  document.getElementById('list').innerHTML = L.length ? L.map(function(x, i){
+    return '<div class="item"><span><b>' + esc(x.n) + '</b><br><small>' + esc([x.a, x.c].filter(Boolean).join(' · ')) + '</small></span><button class="ghost" type="button" data-del="' + i + '">Remove</button></div>';
+  }).join('') : '<p class="hint">No names yet.</p>';
+  [].forEach.call(document.querySelectorAll('[data-del]'), function(b){ b.onclick = function(){ L.splice(+b.getAttribute('data-del'), 1); save(); draw(); }; });
+}
+function sheet(){
+  var skip = Math.max(0, Math.min(13, (parseInt(document.getElementById('skip').value, 10) || 1) - 1));
+  var cells = [], i;
+  for (i = 0; i < skip; i++) cells.push('<div class="lab" style="border-color:transparent"></div>');
+  L.forEach(function(x){ cells.push('<div class="lab"><div class="n" style="font-size:' + size(x.n) + 'mm">' + esc(x.n) + '</div>' + (x.a ? '<div class="a">' + esc(x.a) + '</div>' : '') + (x.c ? '<div class="c">' + esc(x.c) + '</div>' : '') + '</div>'); });
+  var h = '';
+  for (i = 0; i < cells.length; i += 14) h += '<div class="page">' + cells.slice(i, i + 14).join('') + '</div>';
+  document.getElementById('sheet').innerHTML = h;
+}
+document.getElementById('f').onsubmit = function(e){
+  e.preventDefault();
+  var n = document.getElementById('n').value.trim(); if (!n) return;
+  L.push({n: n, a: document.getElementById('a').value.trim(), c: document.getElementById('c').value.trim()});
+  save(); draw(); this.reset(); document.getElementById('n').focus();
+};
+document.getElementById('print').onclick = function(){ if (!L.length) return; sheet(); window.print(); };
+document.getElementById('clear').onclick = function(){ if (!L.length) return; if (confirm('Remove all names from the list?')) { L = []; save(); draw(); } };
+draw();
+})();
+</script>
+</body>
+</html>

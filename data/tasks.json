@@ -463,12 +463,21 @@
   },
   {
    "id": 51,
-   "title": "Order 50 staff polo shirts (charcoal grey, orange embroidery), THB 350 each",
+   "title": "Order 50 staff polo shirts (charcoal grey, orange embroidery, MCARE CREW), THB 350 each",
    "category": "Student staff",
    "owner": "CU (Dr. Vipada, Soorathep)",
    "due": "2026-12-04",
    "status": "todo",
-   "note": "Decided 29 Nov. Sizes from staff-admin.html (CSV). Still to confirm: STAFF or MCARE CREW wording, and organizer logo files. Design: canvas \"MCARE 2026 Staff T-shirt\", polo board"
+   "note": "Decided 29 Nov: polo, embroidery, wording MCARE CREW. Sizes signed up on 29 Nov (44 students): S 2, M 12, L 11, XL 13, 2XL 4, 3XL 2; order 6 spares (suggest M 2, L 2, XL 2). Final sizes from staff-admin.html (CSV) on order day. Still to confirm: organizer logo files"
+  },
+  {
+   "id": 52,
+   "title": "Blank badges and name stickers for on-site registrations and corrections",
+   "category": "Printing and supplies",
+   "owner": "CU (Dr. Vipada, Soorathep)",
+   "due": "2026-12-11",
+   "status": "todo",
+   "note": "PCO prints about 50 blank badges with a clear name area of about 95 x 40 mm. Buy plain A4 sticker sheets and a paper trimmer; print names with label.html on the rented office printer and cut along the dashed lines"
   }
  ]
 }

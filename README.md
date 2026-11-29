@@ -50,6 +50,9 @@ After building, commit and push. The site updates in about a minute.
 - Organizer view (`ADMIN_TOKEN`, or `STAFF_TOKEN` for team members; the staff token opens only this page): `https://soorathep.github.io/mcare2026/staff-admin.html`, availability heatmap for meetings, contact list, shirt sizes, CSV
 - Options (levels, shirt sizes, time slots, roles): `data/staff.json`
 
+## Name stickers
+- `https://soorathep.github.io/mcare2026/label.html`: type names for on-site registrations or corrections, print on a plain A4 sticker sheet (90 x 38 mm, 14 per sheet, cut on the dashed lines), stick on a blank badge. Names stay in the browser only
+
 ## Poster area
 - `meta.panelsTotal` (60 double-sided panels) and `meta.panelsPerRow` (10) in program.json set the floor map
 
