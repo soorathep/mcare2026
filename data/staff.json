@@ -12,6 +12,8 @@
   "อื่น ๆ / Other"
  ],
  "shirts": [
+  "XXS",
+  "XS",
   "S",
   "M",
   "L",
@@ -139,5 +141,75 @@
    "ได้ทุกงาน / Any task"
   ]
  ],
- "consent": "ยินยอมให้ใช้ข้อมูลนี้เพื่อประสานงาน MCARE 2026 เท่านั้น ข้อมูลจะถูกลบหลังจบงาน / I agree that this information is used only to coordinate MCARE 2026 and will be deleted after the event."
+ "consent": "ยินยอมให้ใช้ข้อมูลนี้เพื่อประสานงาน MCARE 2026 เท่านั้น ข้อมูลจะถูกลบหลังจบงาน / I agree that this information is used only to coordinate MCARE 2026 and will be deleted after the event.",
+ "sizeChart": {
+  "note": "เสื้อโปโล สี CHARCOAL ผ้า TK Micro ทรง Unisex หน่วยเป็นนิ้ว ขนาดอาจคลาดเคลื่อนได้ไม่เกิน 1 นิ้ว / Charcoal polo, TK Micro fabric, unisex fit. Measurements in inches, tolerance up to 1 inch.",
+  "rows": [
+   [
+    "รอบอก / Chest",
+    [
+     34,
+     36,
+     38,
+     40,
+     42,
+     44,
+     46,
+     48
+    ]
+   ],
+   [
+    "ความยาว / Length",
+    [
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31
+    ]
+   ],
+   [
+    "ไหล่ / Shoulder",
+    [
+     14,
+     15,
+     16,
+     17,
+     18,
+     18.5,
+     19.5,
+     20
+    ]
+   ],
+   [
+    "ความยาวแขน / Sleeve",
+    [
+     4.5,
+     4.5,
+     5,
+     5.5,
+     5.5,
+     6,
+     6.5,
+     7
+    ]
+   ],
+   [
+    "รอบวงแขน / Upper arm",
+    [
+     7.5,
+     8,
+     8.5,
+     9,
+     9.5,
+     10,
+     10.5,
+     11
+    ]
+   ]
+  ]
+ }
 }

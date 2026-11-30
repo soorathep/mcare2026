@@ -114,10 +114,10 @@ def build_staff():
         if len(ids) != len(set(ids)) or not all(re.fullmatch(r"[a-z0-9]{1,8}", i) for i in ids):
             sys.exit(f"staff.json: ids in {k} must be unique, lowercase letters or digits")
     js = json.dumps(st, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for src, out in (("staff_template.html", "staff.html"), ("staff_admin_template.html", "staff-admin.html")):
+    for src, out in (("staff_template.html", "staff.html"), ("staff_admin_template.html", "staff-admin.html"), ("shirt_template.html", "shirt.html")):
         tpl = open(p("src", src), encoding="utf-8").read()
         open(p(out), "w", encoding="utf-8").write(tpl.replace("/*STAFF*/", js))
-    print("Built staff.html and staff-admin.html")
+    print("Built staff.html, staff-admin.html and shirt.html")
 
 def serve(port=8000):
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)

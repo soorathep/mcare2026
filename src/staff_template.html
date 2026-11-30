@@ -104,7 +104,7 @@ function form(err){
   h += '<div class="card"><h2>วันที่ช่วยงานได้ / Availability during the conference</h2><p class="hint">เลือกทุกช่วงที่มาช่วยงานได้ / Select every period you can help.</p>' + grid('event', S.eventDays, S.eventTimes) + '</div>';
   h += '<div class="card"><h2>งานที่สนใจ / Preferred tasks</h2>' + checks('roles', S.roles) +
     text('lang', 'ภาษาอื่นนอกจากไทยและอังกฤษ / Other languages besides Thai and English', 'text', false, 'เช่น เกาหลี ญี่ปุ่น จีน / e.g. Korean, Japanese, Chinese') + '</div>';
-  h += '<div class="card"><h2>อื่น ๆ / Other</h2>' + radios('shirt', 'ไซซ์เสื้อทีมงาน / Staff T-shirt size', S.shirts, true) +
+  h += '<div class="card"><h2>อื่น ๆ / Other</h2>' + radios('shirt', 'ไซซ์เสื้อโปโลทีมงาน / Staff polo size', S.shirts, true) + '<small style="color:#66727C">ดูตารางขนาด / Size chart: <a href="shirt.html" target="_blank" rel="noopener">shirt.html</a></small>' +
     text('diet', 'ข้อจำกัดด้านอาหาร / Dietary requirements', 'text', false, 'เช่น มังสวิรัติ ฮาลาล ไม่ทานเนื้อวัว / e.g. vegetarian, halal, no beef') +
     '<label class="f">หมายเหตุ / Notes<textarea name="note" maxlength="1000">' + esc(val('note')) + '</textarea></label></div>';
   h += '<div class="card"><label class="consent"><input type="checkbox" name="consent" value="1"' + (P.consent ? ' checked' : '') + '><span>' + esc(S.consent) + ' <span class="req">*</span></span></label>' +
@@ -130,7 +130,7 @@ function check(a){
   if (!a.email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email)) return 'กรุณากรอกอีเมลให้ถูกต้อง / Please enter a valid email.';
   if (!a.meet.length) return 'กรุณาเลือกเวลาที่สะดวกประชุมอย่างน้อย 1 ช่วง / Please select at least one meeting period.';
   if (!a.event.length) return 'กรุณาเลือกวันที่ช่วยงานได้อย่างน้อย 1 ช่วง / Please select at least one conference period.';
-  if (!a.shirt) return 'กรุณาเลือกไซซ์เสื้อ / Please select a T-shirt size.';
+  if (!a.shirt) return 'กรุณาเลือกไซซ์เสื้อ / Please select a shirt size.';
   if (!a.consent) return 'กรุณาให้ความยินยอมก่อนส่งข้อมูล / Please tick the consent box.';
   return '';
 }

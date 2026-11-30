@@ -6,6 +6,7 @@
 //           POST /score           save or update one score (X-Judge-Code)
 //           GET  /poster-results  judges and all scores (Authorization: Bearer <ADMIN_TOKEN>)
 // Staff:    POST /staff           student staff sign-up; same email updates the record (public)
+//           POST /staff-shirt     change only the shirt size of an existing record, by email (public)
 //           GET  /staff-list      all staff records (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
 // Gifts:    /submit returns a gift code (not linked to the answers, so the survey stays anonymous)
 //           POST /claim           mark a gift code as collected (X-Desk-Token: <DESK_TOKEN>)
@@ -225,6 +226,18 @@ export default {
       await env.DB.prepare("INSERT INTO staff (email, created_at, updated_at, data) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET updated_at = excluded.updated_at, data = excluded.data")
         .bind(c.email, now, now, JSON.stringify(c)).run();
       return json({ ok: true, updated: !!old }, 200, origin);
+    }
+    if (url.pathname === "/staff-shirt" && request.method === "POST") {
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "Origin not allowed" }, 403, origin);
+      let b;
+      try { b = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON" }, 400, origin); }
+      const email = String((b && b.email) || "").trim().toLowerCase().slice(0, 120);
+      const shirt = String((b && b.shirt) || "");
+      if (!["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL"].includes(shirt)) return json({ ok: false, error: "Invalid size" }, 400, origin);
+      const row = await env.DB.prepare("SELECT email FROM staff WHERE email = ?").bind(email).first();
+      if (!row) return json({ ok: false, error: "Email not found" }, 404, origin);
+      await env.DB.prepare("UPDATE staff SET updated_at = ?, data = json_set(data, '$.shirt', ?) WHERE email = ?").bind(new Date().toISOString(), shirt, email).run();
+      return json({ ok: true }, 200, origin);
     }
     if (url.pathname === "/staff-list" && request.method === "GET") {
       // ADMIN_TOKEN, or STAFF_TOKEN for team members who should see only the staff list

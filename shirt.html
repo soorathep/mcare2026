@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MCARE 2026 เลือกไซซ์เสื้อ / Shirt size</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F6E6B;--amber:#E29A2D;--rust:#BE654C;--ink:#1C242B;--graphite:#333F4A;--slate:#66727C;--mist:#B9C1C6;--paper:#F3F0EB;--line:#E6E2DA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding-bottom:48px}
+header{background:#4E5652;color:#fff;padding:22px 20px}
+h1{margin:0 0 6px;font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:24px}
+header p{margin:0;font-size:14px;color:#E4E7E5}
+.card{margin:12px 16px 0;background:#fff;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--teal)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.f small{font-weight:400;color:var(--slate)}
+input[type=email]{min-height:44px;border:1px solid var(--mist);border-radius:10px;padding:8px 12px;font:400 16px "IBM Plex Sans Thai",sans-serif;width:100%}
+.req{color:var(--rust)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;pointer-events:none}
+.chip span{display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:44px;padding:6px 14px;border:1px solid var(--mist);border-radius:999px;font-size:15px;font-weight:600;cursor:pointer;background:#fff}
+.chip input:checked + span{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip input:focus-visible + span{outline:3px solid var(--amber);outline-offset:2px}
+.tw{overflow-x:auto}
+table.size{border-collapse:collapse;font-size:13px;min-width:100%}
+table.size th,table.size td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:center;white-space:nowrap}
+table.size th:first-child,table.size td:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:600}
+table.size thead th{color:var(--graphite);font-weight:700}
+table.size td.on,table.size th.on{background:#E3F0EF;color:var(--teal);font-weight:700}
+.note{font-size:12px;color:var(--slate);margin:0}
+.tip{font-size:13px;color:var(--graphite);margin:0}
+button{min-height:48px;border:0;border-radius:12px;background:var(--teal);color:#fff;font:600 16px "IBM Plex Sans Thai",sans-serif;cursor:pointer}
+button:disabled{opacity:.6}
+.msg{font-size:14px;margin:0}
+.msg.err{color:var(--rust)}
+.done{text-align:center;padding:28px 16px}
+.done b{display:block;font-size:20px;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>MCARE CREW polo</h1>
+<p>เลือกไซซ์เสื้อโปโลทีมงาน สี CHARCOAL ใช้อีเมลเดียวกับที่ลงทะเบียนนิสิตช่วยงาน<br>Choose your staff polo size. Use the same email you used for the staff sign-up.</p>
+</header>
+<main id="app"></main>
+</div>
+<script>
+var S = {"title":"MCARE 2026 Student Staff / นิสิตช่วยงาน","intro":"กรอกข้อมูลเพื่อใช้ติดต่อและนัดประชุมทีมช่วยงาน MCARE 2026 (14 ถึง 18 ธ.ค. 2569) ใช้เวลาประมาณ 3 นาที ถ้าต้องการแก้ไข ให้กรอกใหม่ด้วยอีเมลเดิม\nPlease fill in this form so we can contact you and schedule team meetings for MCARE 2026 (14 to 18 Dec 2026). It takes about 3 minutes. To update your answers, submit again with the same email.","endpoint":"https://mcare2026-survey.ecs-thailand-election.workers.dev","levels":["ป.ตรี ปี 1 / Year 1","ป.ตรี ปี 2 / Year 2","ป.ตรี ปี 3 / Year 3","ป.ตรี ปี 4 / Year 4","ป.โท / Master's","ป.เอก / PhD","อื่น ๆ / Other"],"shirts":["XXS","XS","S","M","L","XL","2XL","3XL"],"meetDays":[["mon","จ. Mon"],["tue","อ. Tue"],["wed","พ. Wed"],["thu","พฤ. Thu"],["fri","ศ. Fri"],["sat","ส. Sat"],["sun","อา. Sun"]],"meetTimes":[["am","เช้า / Morning 9:00 to 12:00","เช้า AM"],["pm","บ่าย / Afternoon 13:00 to 16:00","บ่าย PM"],["ev","เย็น / Evening 17:00 to 19:00","เย็น Eve"]],"eventDays":[["d13","อา. 13 ธ.ค. (เตรียมงาน) / Sun 13 Dec (setup)"],["d14","จ. 14 ธ.ค. / Mon 14 Dec"],["d15","อ. 15 ธ.ค. / Tue 15 Dec"],["d16","พ. 16 ธ.ค. / Wed 16 Dec"],["d17","พฤ. 17 ธ.ค. / Thu 17 Dec"],["d18","ศ. 18 ธ.ค. / Fri 18 Dec"]],"eventTimes":[["am","เช้า / Morning","เช้า AM"],["pm","บ่าย / Afternoon","บ่าย PM"],["ev","ค่ำ / Evening","ค่ำ Eve"]],"roles":[["reg","โต๊ะลงทะเบียน / Registration desk"],["room","ประจำห้องบรรยาย / Session room (timer, mic, laptop)"],["poster","ดูแลโปสเตอร์ / Poster area"],["vip","ต้อนรับ VIP และวิทยากร / VIP and speaker hosting"],["photo","ถ่ายภาพหรือวิดีโอ / Photo or video"],["it","IT และเว็บ / IT and web"],["any","ได้ทุกงาน / Any task"]],"consent":"ยินยอมให้ใช้ข้อมูลนี้เพื่อประสานงาน MCARE 2026 เท่านั้น ข้อมูลจะถูกลบหลังจบงาน / I agree that this information is used only to coordinate MCARE 2026 and will be deleted after the event.","sizeChart":{"note":"เสื้อโปโล สี CHARCOAL ผ้า TK Micro ทรง Unisex หน่วยเป็นนิ้ว ขนาดอาจคลาดเคลื่อนได้ไม่เกิน 1 นิ้ว / Charcoal polo, TK Micro fabric, unisex fit. Measurements in inches, tolerance up to 1 inch.","rows":[["รอบอก / Chest",[34,36,38,40,42,44,46,48]],["ความยาว / Length",[24,25,26,27,28,29,30,31]],["ไหล่ / Shoulder",[14,15,16,17,18,18.5,19.5,20]],["ความยาวแขน / Sleeve",[4.5,4.5,5,5.5,5.5,6,6.5,7]],["รอบวงแขน / Upper arm",[7.5,8,8.5,9,9.5,10,10.5,11]]]}};
+var app = document.getElementById('app');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function chart(sel){
+  var C = S.sizeChart;
+  return '<div class="tw"><table class="size"><thead><tr><th>นิ้ว / inch</th>' + S.shirts.map(function(s){ return '<th' + (s === sel ? ' class="on"' : '') + '>' + s + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    C.rows.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td>' + r[1].map(function(v, i){ return '<td' + (S.shirts[i] === sel ? ' class="on"' : '') + '>' + v + '</td>'; }).join('') + '</tr>'; }).join('') +
+    '</tbody></table></div><p class="note">' + esc(C.note) + '</p>';
+}
+function draw(){
+  var sel = (document.querySelector('input[name=shirt]:checked') || {}).value;
+  var email = (document.getElementById('email') || {}).value || '';
+  app.innerHTML =
+    '<div class="card"><h2>แบบเสื้อ / Design</h2><img src="img/polo_crew_charcoal.jpg" alt="MCARE CREW polo, charcoal, orange embroidery: MCARE 2026 on the left chest, CREW on the back" style="width:100%;height:auto;border-radius:10px;background:#EFEBE4">' +
+    '<p class="tip">เสื้อโปโลสี CHARCOAL ปักตัวอักษรสีส้ม ด้านหน้า MCARE 2026 ที่อกซ้าย ด้านหลัง MCARE 2026 CREW และโลโก้ผู้จัดงาน (สีบนจออาจต่างจากของจริงเล็กน้อย)<br>Charcoal polo with orange embroidery: MCARE 2026 on the left chest, MCARE 2026 CREW and organizer logos on the back. Screen colours may differ slightly.</p></div>' +
+    '<div class="card"><h2>ตารางขนาด / Size chart</h2><div id="chart">' + chart(sel) + '</div>' +
+    '<p class="tip">วิธีเลือก: วัดรอบอกช่วงที่กว้างที่สุด แล้วบวก 2 ถึง 4 นิ้ว ถ้าชอบใส่หลวม เลือกขึ้นอีก 1 ไซซ์<br>How to choose: measure your chest at the widest point and add 2 to 4 inches. For a looser fit, go one size up.</p></div>' +
+    '<form class="card" id="f" novalidate><h2>ไซซ์ของคุณ / Your size</h2>' +
+    '<label class="f"><span>อีเมล / Email <span class="req">*</span></span><input type="email" id="email" autocomplete="email" required value="' + esc(email) + '"><small>อีเมลที่ใช้ลงทะเบียนนิสิตช่วยงาน / The email used for the staff sign-up</small></label>' +
+    '<div class="f" style="font-size:14px;font-weight:600">ไซซ์ / Size <span class="req">*</span></div><div class="chips">' +
+    S.shirts.map(function(s){ return '<label class="chip"><input type="radio" name="shirt" value="' + s + '"' + (s === sel ? ' checked' : '') + '><span>' + s + '</span></label>'; }).join('') + '</div>' +
+    '<button type="submit" id="go">บันทึก / Save</button><p class="msg" id="msg" role="status"></p></form>';
+  document.querySelectorAll('input[name=shirt]').forEach(function(r){ r.addEventListener('change', function(){ document.getElementById('chart').innerHTML = chart(r.value); }); });
+  document.getElementById('f').addEventListener('submit', send);
+}
+function send(e){
+  e.preventDefault();
+  var email = document.getElementById('email').value.trim();
+  var c = document.querySelector('input[name=shirt]:checked');
+  var msg = document.getElementById('msg'), go = document.getElementById('go');
+  msg.className = 'msg err';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = 'กรุณากรอกอีเมลให้ถูกต้อง / Please enter a valid email.'; return; }
+  if (!c) { msg.textContent = 'กรุณาเลือกไซซ์ / Please select a size.'; return; }
+  go.disabled = true; msg.className = 'msg'; msg.textContent = 'กำลังบันทึก / Saving...';
+  fetch(S.endpoint + '/staff-shirt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, shirt: c.value }) })
+    .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
+    .then(function(x){
+      if (x.j.ok) {
+        app.innerHTML = '<div class="card done"><b>บันทึกแล้ว / Saved</b>ไซซ์ ' + esc(c.value) + ' สำหรับ ' + esc(email) + '<br>Size ' + esc(c.value) + ' for ' + esc(email) + '<br><br><small>เปลี่ยนไซซ์ได้โดยกรอกใหม่อีกครั้ง / To change, submit again.</small></div>';
+        return;
+      }
+      go.disabled = false; msg.className = 'msg err';
+      msg.textContent = x.s === 404 ? 'ไม่พบอีเมลนี้ในรายชื่อนิสิตช่วยงาน กรุณาใช้อีเมลเดิม หรือลงทะเบียนที่ staff.html ก่อน / This email is not in the staff list. Use your sign-up email, or sign up at staff.html first.' : 'บันทึกไม่สำเร็จ / Could not save: ' + (x.j.error || x.s);
+    })
+    .catch(function(){ go.disabled = false; msg.className = 'msg err'; msg.textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง / Connection failed, please try again.'; });
+}
+draw();
+</script>
+</body>
+</html>
