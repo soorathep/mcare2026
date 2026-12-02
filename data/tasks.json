@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29",
+ "updated": "2026-12-02",
  "categories": [
   "Program and slides",
   "Posters",
@@ -341,8 +341,8 @@
    "category": "Program and slides",
    "owner": "Program team",
    "due": "2026-11-30",
-   "status": "todo",
-   "note": "A4, about 50 pages (titles only), 500 copies (Action Plan, confirmed 24 Nov). Session chairs (due 27 Nov) must be in the file"
+   "status": "done",
+   "note": "Final print files received 1 Dec (v99r): 66 inner pages plus cover, A4, 3 mm bleed, spine 4 mm; checked 2 Dec (size, bleed, contents page OK; page 1 repeats the cover on purpose). 500 copies (Action Plan, 24 Nov). Confirm the printing price, since the book is longer than the 50 pages quoted"
   },
   {
    "id": 38,
@@ -459,25 +459,43 @@
    "owner": "Soorathep, Fatee",
    "due": "2026-11-24",
    "status": "done",
-   "note": "Decided 24 Nov: on-site printing dropped (thermal printers cannot print colour). Pre-print all badges in colour (Action Plan item 1), sort them by surname into desks, and use a paper sign-in sheet. Keep blank badges for on-site registrations and name corrections"
+   "note": "Decided 24 Nov: pre-print all badges in colour. Updated 1 Dec: the Korean team runs QR check-in instead of a paper sign-in list (see #52)"
   },
   {
    "id": 51,
-   "title": "Order 60 staff polo shirts (CHARCOAL, orange embroidery, MCARE CREW), THB 350 each",
+   "title": "Order 60 staff polo shirts (CHARCOAL, orange embroidery, MCARE CREW)",
    "category": "Student staff",
    "owner": "CU (Dr. Vipada, Soorathep)",
    "due": "2026-12-04",
-   "status": "todo",
-   "note": "Decided 29 Nov: polo, embroidery, wording MCARE CREW. Decided 30 Nov: shop colour CHARCOAL, TK Micro fabric (wholesale THB 115 to 185 by size, before embroidery). Team asked for 60 in total (Korean students' sizes by 2 Dec). Students confirm sizes at shirt.html (size chart XXS to 3XL); final counts from staff-admin.html (CSV) on order day. Still to do: embroidery quote, organizer logo files"
+   "status": "doing",
+   "note": "Sizes (1 Dec, 48 students plus 12 spare): XS 3, S 3, M 13, L 22, XL 14, 2XL 3, 3XL 2. Quotation QT2026120012 from P. Ploy Garment (2 Dec): TC polo, embroidery 2 positions, THB 290 each (S to 2XL), total THB 18,981.80 incl. VAT and delivery, 50% deposit. To confirm with the shop: 2 x 3XL (gives THB 18,949.70), XS price, their size chart, CHARCOAL colour, back embroidery with logos, delivery by 11 Dec (lead time 7 to 20 days after deposit). Organizer logo files still needed"
   },
   {
    "id": 52,
-   "title": "Blank badges and name stickers for on-site registrations and corrections",
+   "title": "Registration desk: QR check-in (Korean team) and on-site badge labels",
    "category": "Printing and supplies",
    "owner": "CU (Dr. Vipada, Soorathep)",
    "due": "2026-12-11",
+   "status": "doing",
+   "note": "Agreed 1 Dec: pre-printed badges sorted by family name at 3 to 4 pre-registration lines (staff scan the QR and hand over the badge); 1 line for on-site registration, unpaid participants and name corrections, where the Korean team prints labels (2 to 3 label printers and scanners from Korea). Korean team sends the badge split by 6 Dec. CU provides tables, power, internet and student staff. A4 stickers and paper sign-in no longer needed"
+  },
+  {
+   "id": 53,
+   "title": "Get name, address and Tax ID from the Korean team for the official receipt",
+   "category": "VIPs and exhibitors",
+   "owner": "Soorathep",
+   "due": "2026-12-04",
    "status": "todo",
-   "note": "PCO prints about 50 blank badges with a clear name area of about 95 x 40 mm. Buy plain A4 sticker sheets and a paper trimmer; print names with label.html on the rented office printer and cut along the dashed lines"
+   "note": "LINE message sent 2 Dec"
+  },
+  {
+   "id": 54,
+   "title": "Update the conference app to match the printed programme book (1 Dec)",
+   "category": "Web app and QR",
+   "owner": "Soorathep",
+   "due": "2026-12-02",
+   "status": "done",
+   "note": "2 Dec: 9 talks removed (withdrawn or moved to posters), 15 talks moved, posters updated to 312 as in the book. Re-check when the latest Excel database arrives"
   }
  ]
 }
