@@ -4,9 +4,11 @@
   python3 tools/import_database.py path/to/MCARE2026_Program_Database_YYMMDD.xlsx
 
 Sheets used: Oral (one row per talk), Poster (one row per poster), Symposia.
+Talks are grouped into sessions by the Oral sheet's "Session" column (e.g. "Symposium 2-8") when it is filled,
+otherwise by day, room, symposium and a gap of at most SESSION_GAP minutes.
 Rebuilds sessions, talks, posters and poster sessions. Keeps rooms, events, settings and
 sessions marked "manual": true (e.g. Opening Ceremony, ERC Closed Session).
-If a "Chair" column appears in the Oral sheet later, it is picked up automatically.
+Session chairs come from the Oral sheet's "Session Chair(s)" column ("Name (Affiliation); Name (Affiliation)"); only the names are kept.
 Abstracts and keywords go to data/abstracts.json (loaded by the app only when a talk or poster page opens).
 """
 import json, os, re, sys, datetime
@@ -56,22 +58,24 @@ def main(path):
                         country=clean(r.get("Country")), authors=clean(r.get("Authors")),
                         authorAffils=clean(r.get("Author Affiliations")), abstractNo=clean(r.get("Abstract No.")),
                         keywords=clean(r.get("Keywords")), abstract=absText(r.get("Abstract")),
-                        chair=clean(r.get("Chair") or r.get("Chairs") or r.get("Session Chair"))))
+                        sess=clean(r.get("Session")),
+                        chair=clean(r.get("Chair") or r.get("Chairs") or r.get("Session Chair") or r.get("Session Chair(s)"))))
     raw.sort(key=lambda t: (t["day"], t["room"], mins(t["start"])))
     sessions, talks, cur = [], [], None
     abstracts = {}
     for t in raw:
-        if not (cur and cur["day"] == t["day"] and cur["room"] == t["room"] and cur["symposium"] == t["sym"]
-                and mins(t["start"]) - mins(cur["end"]) <= SESSION_GAP):
+        same = (cur["name"] == t["sess"]) if (cur and t["sess"]) else (cur and mins(t["start"]) - mins(cur["end"]) <= SESSION_GAP)
+        if not (cur and cur["day"] == t["day"] and cur["room"] == t["room"] and cur["symposium"] == t["sym"] and same):
             k = sum(1 for s in sessions if s["day"] == t["day"] and s["room"] == t["room"]) + 1
             cur = {"id": f"{t['day'][-2:]}-{t['room']}-{k}", "day": t["day"], "room": t["room"],
                    "label": "Plenary" if t["sym"] is None else f"S{t['sym']}", "symposium": t["sym"],
                    "title": "Plenary Lecture" if t["sym"] is None else sym.get(str(t["sym"]), f"Symposium {t['sym']}"),
-                   "start": t["start"], "end": t["end"], "chairs": []}
+                   "start": t["start"], "end": t["end"], "chairs": [], "name": t["sess"]}
             sessions.append(cur)
         cur["end"] = max(cur["end"], t["end"], key=mins)
         if t["chair"]:
             for c in re.split(r"\s*[;/]\s*", t["chair"]):
+                c = re.sub(r"\s*\((?:[^()]|\([^()]*\))*\)\s*$", "", c)   # drop "(affiliation)"
                 if c and c not in cur["chairs"]: cur["chairs"].append(c)
         talks.append({"id": f"t{len(talks) + 1}", "session": cur["id"], "start": t["start"], "end": t["end"],
                       "type": t["type"], "title": t["title"], "speaker": t["speaker"], "affil": t["affil"],
