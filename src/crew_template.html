@@ -62,6 +62,8 @@ var KK = 'mcare2026-crew';
 var app = document.getElementById('app');
 var ST = {}; C.stations.forEach(function(s){ ST[s.id] = s; });
 var ME = null, DATA = null;
+// Organizer preview: crew.html?preview or ?preview=<email>, using the staff or admin token saved by roster.html in this browser.
+var PV = /[?&]preview\b/.test(location.search), PVSEL = (location.search.match(/[?&]preview=([^&]+)/) || [])[1], PVI = null;
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function rd(){ try { return JSON.parse(localStorage.getItem(KK) || 'null'); } catch(e){ return null; } }
 function wr(v){ try { if (v) localStorage.setItem(KK, JSON.stringify(v)); else localStorage.removeItem(KK); } catch(e){} }
@@ -88,7 +90,7 @@ function go(me){
 }
 function slotIdx(id){ for (var i = 0; i < C.slots.length; i++) if (C.slots[i].id === id) return i; return 99; }
 function draw(){
-  var h = HEAD + '<div class="box"><div class="hello">สวัสดี ' + esc(DATA.name) + '</div>';
+  var h = HEAD + pvBar() + '<div class="box"><div class="hello">สวัสดี ' + esc(DATA.name) + '</div>';
   if (!DATA.published) {
     app.innerHTML = h + '<div class="hint" style="margin-top:6px">ยังไม่ได้ประกาศตารางงาน จะแจ้งในกลุ่ม LINE เมื่อพร้อม / The roster has not been published yet. We will tell you in the LINE group.</div>' + out() + '</div>';
     bindOut(); return;
@@ -113,15 +115,48 @@ function draw(){
   });
   h += '<div class="box hint">ถ้าจำเป็นต้องเปลี่ยนหลังจากยืนยันแล้ว ให้กดตอบใหม่ และแจ้งหัวหน้านิสิตใน LINE ด้วย / If your plans change after you answer, change your answer here and tell the student leader on LINE.</div>';
   app.innerHTML = h; bindOut();
+  if (PV) { [].forEach.call(app.querySelectorAll('button[data-a]'), function(b){ b.disabled = true; }); var sel = document.getElementById('pv'); if (sel) sel.onchange = function(){ pick(this.value); }; return; }
   [].forEach.call(app.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ answer(b.getAttribute('data-s'), b.getAttribute('data-a'), b); }; });
+}
+function pvBar(){
+  if (!PV || !PVI) return '';
+  var people = PVI.people.slice().sort(function(a, b){ return (PVI.load[b.email] ? 1 : 0) - (PVI.load[a.email] ? 1 : 0); });
+  return '<div class="box" style="background:#FBEFD9"><b>ตัวอย่างมุมมองนิสิต (สำหรับผู้จัด)</b><div class="hint" style="color:#7A4E0B">' +
+    (PVI.published ? 'ประกาศแล้ว นิสิตเห็นหน้าแบบนี้' : 'ยังไม่ประกาศ นิสิตยังไม่เห็นตารางนี้') + ' · แสดงตารางที่บันทึกล่าสุด · ปุ่มตอบถูกปิดไว้ในตัวอย่าง</div>' +
+    '<select id="pv" style="width:100%;min-height:44px;margin-top:8px;border:1px solid #B9C1C6;border-radius:10px;padding:0 8px;font:400 15px \'IBM Plex Sans Thai\',sans-serif">' +
+    people.map(function(p){ return '<option value="' + esc(p.email) + '"' + (p.email === PVI.email ? ' selected' : '') + '>' + esc(p.nick ? p.nick + ' (' + p.name + ')' : p.name) + ' · ' + (PVI.load[p.email] || 0) + ' ช่วง</option>'; }).join('') + '</select></div>';
+}
+function preview(){
+  var tok = null; try { tok = localStorage.getItem('mcare2026-admin'); } catch(e){}
+  if (!tok) { app.innerHTML = HEAD + '<div class="box">ตัวอย่างนี้สำหรับผู้จัด ให้เปิดหน้า roster.html ใน browser นี้ก่อน แล้วกลับมาที่ลิงก์นี้อีกครั้ง / For organizers: open roster.html in this browser first.</div>'; return; }
+  app.innerHTML = HEAD + '<div class="box hint">กำลังโหลด / Loading...</div>';
+  var H = {Authorization: 'Bearer ' + tok};
+  Promise.all([fetch(API + '/staff-list', {headers: H}).then(function(r){ return r.json(); }), fetch(API + '/roster', {headers: H}).then(function(r){ return r.json(); })]).then(function(x){
+    if (!x[0].ok) throw new Error(x[0].error || 'staff list'); if (!x[1].ok) throw new Error(x[1].error || 'roster');
+    var doc = x[1].doc || {assign: {}, published: false}, who = {}, load = {};
+    x[0].staff.forEach(function(p){ who[p.email] = p.nick ? p.nick + ' (' + p.name + ')' : p.name; });
+    Object.keys(doc.assign || {}).forEach(function(s){ Object.keys(doc.assign[s]).forEach(function(st){ doc.assign[s][st].forEach(function(e){ load[e] = (load[e] || 0) + 1; }); }); });
+    PVI = {people: x[0].staff, doc: doc, ans: x[1].answers || [], who: who, load: load, published: !!doc.published};
+    var first = x[0].staff.filter(function(p){ return load[p.email]; })[0] || x[0].staff[0];
+    pick(PVSEL ? decodeURIComponent(PVSEL) : (first && first.email));
+  }).catch(function(e){ app.innerHTML = HEAD + '<div class="box err">โหลดไม่สำเร็จ / Could not load: ' + esc(e.message) + '</div>'; });
+}
+function pick(email){
+  var p = null; PVI.people.forEach(function(x){ if (x.email === email) p = x; });
+  if (!p) { app.innerHTML = HEAD + '<div class="box">ไม่พบรายชื่อนี้ / Not found.</div>'; return; }
+  var shifts = [], A = PVI.doc.assign || {};
+  Object.keys(A).forEach(function(slot){ Object.keys(A[slot]).forEach(function(st){ var l = A[slot][st]; if (l.indexOf(email) >= 0) shifts.push({slot: slot, station: st, partners: l.filter(function(e){ return e !== email; }).map(function(e){ return PVI.who[e] || ''; })}); }); });
+  PVI.email = email;
+  DATA = {published: true, name: p.nick || p.name, shifts: shifts, answers: PVI.ans.filter(function(a){ return a.email === email; })};
+  draw(); window.scrollTo(0, 0);
 }
 function photo(st){
   var L = C.photoLinks || {}, u = L[st] || L.other;
   if (!u) return '';
   return '<a class="photo" href="' + esc(u) + '" target="_blank" rel="noopener">ส่งภาพ / Send photos</a>' + (C.photoNote ? '<div class="pnote">' + esc(C.photoNote) + '</div>' : '');
 }
-function out(){ return '<div style="margin-top:10px"><button class="ghost" id="out" style="min-height:36px;font-size:13px">ไม่ใช่ฉัน / Not me</button> <button class="ghost" id="rf" style="min-height:36px;font-size:13px">รีเฟรช / Refresh</button></div>'; }
-function bindOut(){ document.getElementById('out').onclick = function(){ wr(null); ME = null; login(''); }; var r = document.getElementById('rf'); if (r) r.onclick = function(){ go(ME); }; }
+function out(){ if (PV) return ''; return '<div style="margin-top:10px"><button class="ghost" id="out" style="min-height:36px;font-size:13px">ไม่ใช่ฉัน / Not me</button> <button class="ghost" id="rf" style="min-height:36px;font-size:13px">รีเฟรช / Refresh</button></div>'; }
+function bindOut(){ var o = document.getElementById('out'); if (o) o.onclick = function(){ wr(null); ME = null; login(''); }; var r = document.getElementById('rf'); if (r) r.onclick = function(){ go(ME); }; }
 function answer(slot, a, btn){
   var note = null;
   if (a === 'no') { note = prompt('เหตุผลสั้น ๆ (ไม่บังคับ) / Reason (optional)', ''); if (note === null) return; }
@@ -130,7 +165,7 @@ function answer(slot, a, btn){
     .then(function(j){ var f = false; (DATA.answers = DATA.answers || []).forEach(function(x){ if (x.slot === slot) { x.answer = a; x.note = note; f = true; } }); if (!f) DATA.answers.push({slot: slot, answer: a, note: note, at: j.at}); draw(); })
     .catch(function(e){ btn.disabled = false; alert('บันทึกไม่สำเร็จ / Could not save: ' + e.message); });
 }
-var me = rd(); if (me && me.email && me.pin) go(me); else login('');
+if (PV) preview(); else { var me = rd(); if (me && me.email && me.pin) go(me); else login(''); }
 })();
 </script>
 </body>

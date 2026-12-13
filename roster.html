@@ -232,7 +232,7 @@ function draw(){
     Object.keys(DOC.assign[s.id]).forEach(function(k){ DOC.assign[s.id][k].forEach(function(e){ filled++; var a = ans(e, s.id); if (!a) pend++; else if (a.answer === 'yes') y++; else n++; }); });
   });
   var h = '<header><div><h1>จัดคน / Staff roster</h1><div class="sub">' + P.length + ' คนลงทะเบียน · ตอบภายใน ' + esc(C.deadlineLabel) + '</div></div>' +
-    '<span style="display:flex;gap:6px;flex-wrap:wrap"><a href="crew.html" target="_blank" rel="noopener" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">หน้านิสิต / Student page</a><button class="ghost" id="rf">รีเฟรช</button><button class="ghost" id="out">ออก</button></span></header>';
+    '<span style="display:flex;gap:6px;flex-wrap:wrap"><a href="crew.html?preview" target="_blank" rel="noopener" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">ดูตัวอย่างหน้านิสิต / Student view</a><button class="ghost" id="rf">รีเฟรช</button><button class="ghost" id="out">ออก</button></span></header>';
   if (MODE === 'local') h += '<div class="note">ทดลองจัดได้เลย ร่างจะเก็บไว้ในเครื่องนี้ ส่วนการประกาศให้นิสิตเห็นและการรับคำตอบจะใช้ได้หลังอัปเดต worker ใน Cloudflare / Draft is kept on this device until the Worker is updated.</div>';
   h += '<div class="tools"><button id="au">จัดอัตโนมัติ (เติมช่องว่าง) / Auto-fill</button><button class="warn" id="clr">ล้างตาราง / Clear</button>' +
     '<button id="sv"' + (DIRTY ? '' : ' class="ghost"') + '>' + (DOC.published ? 'บันทึก (นิสิตเห็นทันที) / Save' : 'บันทึกร่าง / Save draft') + '</button>' +
@@ -276,7 +276,7 @@ function peopleView(){
   rows.forEach(function(p){
     var tags = C.slots.map(function(s){ var w = where(p.email, s.id); if (!w) return ''; var a = ans(p.email, s.id); return '<span class="tag' + (a ? ' ' + a.answer : '') + '" title="' + esc(a && a.note ? a.note : '') + '">' + esc(short(s.label).replace(/ ธ\.ค\./, '')) + ' ' + esc(short(ST[w].label)) + '</span>'; }).join('');
     var wants = p.rl.map(function(r){ for (var i = 0; i < C.roles.length; i++) if (C.roles[i][0] === r) return short(C.roles[i][1]); return r; }).join(', ');
-    h += '<tr' + (excluded(p.email) ? ' style="opacity:.55"' : '') + '><td>' + p.rank + '</td><td><b>' + esc(nm(p)) + '</b><br><small>' + esc([p.level && short(p.level), 'ว่าง ' + p.ev.length + ' ช่วง', 'ได้ ' + load(p.email) + ' ช่วง'].filter(Boolean).join(' · ')) + '</small></td><td>' + (tags || '<small>-</small>') + '</td><td><small>' + esc(wants) + '</small></td><td><small>' + esc(p.lang || '') + '</small></td>' +
+    h += '<tr' + (excluded(p.email) ? ' style="opacity:.55"' : '') + '><td>' + p.rank + '</td><td><b>' + esc(nm(p)) + '</b> <a href="crew.html?preview=' + encodeURIComponent(p.email) + '" target="_blank" rel="noopener" style="font-size:12px;color:#0F6E6B">ดูการ์ด</a><br><small>' + esc([p.level && short(p.level), 'ว่าง ' + p.ev.length + ' ช่วง', 'ได้ ' + load(p.email) + ' ช่วง'].filter(Boolean).join(' · ')) + '</small></td><td>' + (tags || '<small>-</small>') + '</td><td><small>' + esc(wants) + '</small></td><td><small>' + esc(p.lang || '') + '</small></td>' +
       '<td><input type="checkbox" data-x="' + esc(p.email) + '"' + (excluded(p.email) ? ' checked' : '') + ' aria-label="ไม่จัดงาน"></td></tr>';
   });
   return h + '</tbody></table></div>';
