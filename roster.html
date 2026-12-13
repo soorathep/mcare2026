@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MCARE 2026 จัดคน / Staff roster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F6E6B;--amber:#E29A2D;--rust:#BE654C;--ink:#1C242B;--graphite:#333F4A;--slate:#66727C;--mist:#B9C1C6;--paper:#F3F0EB;--line:#E6E2DA;--soft:#F7F5F1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding-bottom:60px}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:21px}
+header .sub{font-size:12px;color:#B9C1C6}
+input,select{min-height:40px;border:1px solid var(--mist);border-radius:10px;padding:0 10px;font:400 14px "IBM Plex Sans Thai",sans-serif;background:#fff;color:var(--ink)}
+button{min-height:38px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 13px "IBM Plex Sans Thai",sans-serif;padding:0 12px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--mist)}
+button.warn{background:#fff;color:var(--rust);border:1px solid #E8C3B7}
+header button.ghost{background:transparent;color:#fff;border-color:#66727C}
+.login{margin:24px 16px;background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px 0}
+.pub{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--mist);border-radius:10px;padding:0 10px;min-height:38px}
+.dirty{color:var(--rust);font-size:13px;font-weight:600}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 0}
+.kpi{background:#fff;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;min-width:96px}
+.kpi b{font-family:"Space Grotesk",sans-serif;font-size:22px}
+.kpi span{font-size:11px;font-weight:600;color:var(--graphite)}
+.kpi.red b{color:var(--rust)}
+.note{margin:10px 16px 0;padding:10px 12px;border-radius:10px;background:#FBEFD9;color:#7A4E0B;font-size:13px}
+.views{display:flex;gap:6px;padding:12px 16px 0}
+.views button,.slots button{background:#fff;color:var(--graphite);border:1px solid var(--mist);font-weight:500}
+.views button.on,.slots button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.slots{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
+.slots button{display:flex;flex-direction:column;align-items:flex-start;padding:4px 10px;min-height:44px;line-height:1.25}
+.slots button small{font-size:11px;font-weight:600}
+.slots button small.gap{color:var(--rust)}
+.slots button.on small.gap{color:#F3B4A4}
+.slotinfo{padding:8px 16px 0;font-size:13px;color:var(--slate)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding:10px 16px 0}
+.card{background:#fff;border-radius:12px;padding:10px 12px;border-top:4px solid var(--teal)}
+.card.short{border-top-color:var(--rust)}
+.card.res{border-top-color:var(--amber);background:#FFFBF3}
+.card h3{margin:0;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.card h3 span{font-family:"Space Grotesk",sans-serif;white-space:nowrap}
+.card .wh{font-size:12px;color:var(--slate);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:4px 10px;font-size:13px;border:1px solid var(--mist);background:#fff;color:var(--ink);cursor:pointer;min-height:32px;font-weight:500}
+.chip.yes{background:var(--teal);color:#fff;border-color:var(--teal)}
+.chip.no{background:#F6E3DD;color:var(--rust);border-color:#E8C3B7;text-decoration:line-through}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);display:inline-block}
+.chip.empty{border-style:dashed;color:var(--rust);border-color:#E8C3B7;background:#fff}
+.chip.add{border-style:dashed;color:var(--slate)}
+.legend{padding:8px 16px 0;font-size:12px;color:var(--slate);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.legend .chip{cursor:default;min-height:24px;padding:1px 8px;font-size:12px}
+.free{margin:10px 16px 0;background:#fff;border-radius:12px;padding:10px 12px;font-size:13px}
+.free b{color:var(--teal)}
+table.people{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+.tablewrap{margin:10px 16px 0;background:#fff;border-radius:12px;padding:6px;overflow-x:auto}
+table.people th{text-align:left;font-weight:700;color:var(--graphite);border-bottom:2px solid var(--line);padding:6px;white-space:nowrap}
+table.people td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
+table.people td small{color:var(--slate)}
+.tag{display:inline-block;border-radius:6px;padding:1px 6px;margin:1px 2px 1px 0;font-size:12px;background:var(--soft);border:1px solid var(--line);white-space:nowrap}
+.tag.yes{background:#E1F0EF;border-color:#A9D3D0}
+.tag.no{background:#F6E3DD;border-color:#E8C3B7;text-decoration:line-through}
+.sheet{position:fixed;inset:0;background:rgba(28,36,43,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .box{background:#fff;width:min(560px,100vw);max-height:84vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px 20px}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:16px}}
+.box h2{margin:0 0 4px;font-size:16px}
+.box .hint{font-size:12px;color:var(--slate);margin-bottom:8px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;background:#fff;width:100%;text-align:left;color:var(--ink);min-height:44px;font-weight:400}
+.opt:hover{border-color:var(--teal)}
+.opt b{font-weight:600}
+.opt small{color:var(--slate)}
+.opt .ld{font-family:"Space Grotesk",sans-serif;color:var(--graphite);white-space:nowrap}
+.opt.resv{background:#FFFBF3;border-color:#F0D9A8}
+.msg{margin:16px;color:var(--graphite);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="sheet" id="sheet"><div class="box" id="box"></div></div>
+<script id="data" type="application/json">{"title":"MCARE 2026 จัดคน / Staff roster","deadline":"2026-12-13T21:00:00+07:00","deadlineLabel":"อา. 13 ธ.ค. 21:00","center":"Pre-function ชั้น 2 ข้างโต๊ะลงทะเบียน / Pre-function, Level 2, next to the registration desk","excludeNames":["วิภาดา","Vipada"],"slots":[{"id":"d14_am","label":"จ. 14 ธ.ค. เช้า / Mon 14 AM","time":"มาถึง 08:00 · บรีฟ 08:30 · ถึง 12:30"},{"id":"d14_pm","label":"จ. 14 ธ.ค. บ่าย / Mon 14 PM","time":"12:30 ถึงจบ session (ประมาณ 18:05)"},{"id":"d15_am","label":"อ. 15 ธ.ค. เช้า / Tue 15 AM","time":"มาถึง 07:45 · บรีฟ 08:00 · ถึง 12:30"},{"id":"d15_pm","label":"อ. 15 ธ.ค. บ่าย / Tue 15 PM","time":"12:30 ถึงจบ session (ประมาณ 17:50)"},{"id":"d16_am","label":"พ. 16 ธ.ค. เช้า / Wed 16 AM","time":"มาถึง 07:45 · บรีฟ 08:00 · ถึง 12:30"},{"id":"d16_pm","label":"พ. 16 ธ.ค. บ่าย / Wed 16 PM","time":"12:30 ถึงจบ session (ประมาณ 17:20)"},{"id":"d16_ev","label":"พ. 16 ธ.ค. ค่ำ งานเลี้ยง / Wed 16 Banquet","time":"18:00 ถึง 21:00"},{"id":"d17_am","label":"พฤ. 17 ธ.ค. เช้า / Thu 17 AM","time":"มาถึง 08:15 · บรีฟ 08:30 · ถึง 12:30"},{"id":"d17_pm","label":"พฤ. 17 ธ.ค. บ่าย / Thu 17 PM","time":"12:30 ถึงจบ session (ประมาณ 18:05)"},{"id":"d18_am","label":"ศ. 18 ธ.ค. เช้า / Fri 18 AM","time":"มาถึง 08:00 · ถึง 12:30"},{"id":"d18_pm","label":"ศ. 18 ธ.ค. บ่าย พิธีปิด / Fri 18 PM","time":"12:30 ถึง 15:00"}],"endpoint":"https://mcare2026-survey.ecs-thailand-election.workers.dev","stations":[{"id":"r_ab","label":"Ballroom A+B","where":"ชั้น 2","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_c","label":"Ballroom C","where":"ชั้น 2","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_yangtze","label":"Yangtze","where":"ชั้น 30","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_amazon","label":"Amazon","where":"ชั้น 30","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_seine","label":"Seine","where":"ชั้น 30","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_ganges","label":"Ganges","where":"ชั้น 30","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_mekong","label":"Mekong","where":"ชั้น 30","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"r_nile","label":"Nile","where":"ชั้น 30","room":true,"role":"room","duty":"2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม"},{"id":"reg","label":"ลงทะเบียน / Registration","where":"Pre-function ชั้น 2","role":"reg","lang":true,"duty":"สแกน QR ยื่นป้ายชื่อ ตอบคำถามผู้ร่วมงาน ส่งเรื่องที่ตอบไม่ได้ให้ทีมเกาหลี"},{"id":"vip","label":"ต้อนรับ VIP และวิทยากร / VIP and speakers","where":"Grand Ballroom ชั้น 2","role":"vip","lang":true,"duty":"รับวิทยากร Plenary และแขก VIP พาไปห้องและที่นั่ง ประสานกับประธาน session"},{"id":"poster","label":"โปสเตอร์ / Posters","where":"Pre-function ชั้น 2","role":"poster","duty":"ช่วยหาบอร์ดตามหมายเลข แจกอุปกรณ์ติดโปสเตอร์ ดูแลกรรมการตัดสิน"},{"id":"cloak","label":"Cloakroom (ฝากของ ปฐมพยาบาล ของหาย)","where":"ชั้น 2","duty":"รับฝากกระเป๋า ออกบัตรรับคืน ดูแลชุดปฐมพยาบาลและของหาย"},{"id":"lift2","label":"จุดลิฟต์ชั้น 2 / Lifts, Level 2","where":"หน้าลิฟต์ชั้น 2","duty":"บอกทางไปห้องชั้น 30 และสลับให้เพื่อนในห้องบรรยายได้พัก"},{"id":"lift30","label":"จุดลิฟต์ชั้น 30 / Lifts, Level 30","where":"หน้าลิฟต์ชั้น 30","duty":"บอกทางไปห้องชั้น 30 และสลับให้เพื่อนในห้องบรรยายได้พัก"},{"id":"photo","label":"ถ่ายภาพ / Photo","where":"ทุกห้อง","role":"photo","duty":"ถ่ายภาพ Plenary พิธีเปิด กิจกรรมเด่น และภาพหมู่"},{"id":"it","label":"IT และเว็บ / IT and web","where":"ทุกห้อง","role":"it","duty":"ดูป้าย QR ห้อง ช่วยแก้ปัญหาเครื่องฉายและอินเทอร์เน็ต"},{"id":"banquet","label":"งานเลี้ยง / Banquet","where":"Grand Ballroom ชั้น 2","duty":"ตรวจคูปอง พาไปที่นั่ง ช่วยงานพิธีบนเวที"},{"id":"reserve","label":"สำรองกองกลาง / Reserve","where":"Pre-function ชั้น 2 ข้างโต๊ะลงทะเบียน","reserve":true,"duty":"นั่งประจำจุดกลาง พร้อมไปแทนคนที่ขาดหรือช่วยจุดที่คนไม่พอ"}],"needs":{"d14_am":{"r_ab":2,"r_c":2,"r_seine":2,"reg":7,"vip":3,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d14_pm":{"r_ab":2,"r_c":2,"r_amazon":2,"r_seine":2,"r_ganges":2,"reg":3,"vip":1,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d15_am":{"r_ab":2,"r_c":2,"r_yangtze":2,"r_amazon":2,"r_seine":2,"reg":2,"vip":2,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d15_pm":{"r_ab":2,"r_c":2,"r_yangtze":2,"r_amazon":2,"r_seine":2,"r_ganges":2,"reg":2,"vip":1,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d16_am":{"r_ab":2,"r_c":2,"r_yangtze":2,"r_amazon":2,"r_seine":2,"r_ganges":2,"r_mekong":2,"r_nile":2,"reg":2,"vip":1,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d16_pm":{"r_ab":2,"r_c":2,"r_yangtze":2,"r_amazon":2,"r_seine":2,"r_ganges":2,"r_mekong":2,"r_nile":2,"reg":2,"vip":1,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d16_ev":{"photo":1,"banquet":4},"d17_am":{"r_ab":2,"r_c":2,"r_amazon":2,"r_nile":2,"reg":2,"vip":1,"poster":4,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d17_pm":{"r_ab":2,"r_c":2,"r_yangtze":2,"r_amazon":2,"r_ganges":2,"r_nile":2,"reg":2,"vip":1,"poster":4,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d18_am":{"r_c":2,"r_amazon":2,"r_nile":2,"reg":2,"vip":1,"poster":4,"cloak":2,"lift2":1,"lift30":1,"photo":1,"it":1,"reserve":3},"d18_pm":{"r_ab":2,"vip":1,"cloak":2,"photo":1,"reserve":2}},"roles":[["reg","โต๊ะลงทะเบียน / Registration desk"],["room","ประจำห้องบรรยาย / Session room (timer, mic, laptop)"],["poster","ดูแลโปสเตอร์ / Poster area"],["vip","ต้อนรับ VIP และวิทยากร / VIP and speaker hosting"],["photo","ถ่ายภาพหรือวิดีโอ / Photo or video"],["it","IT และเว็บ / IT and web"],["any","ได้ทุกงาน / Any task"]]}</script>
+<script>
+(function(){
+"use strict";
+var C = JSON.parse(document.getElementById('data').textContent);
+var API = C.endpoint.replace(/\/$/, '');
+var TK = 'mcare2026-admin', DK = 'mcare2026-roster-draft';
+var app = document.getElementById('app'), sheet = document.getElementById('sheet'), box = document.getElementById('box');
+var TOKEN = '', MODE = 'server', P = [], BY = {}, DOC = null, ANS = {}, DIRTY = false, VIEW = 'slot', SLOT = C.slots[0].id, SAVED = '';
+var ST = {}; C.stations.forEach(function(s){ ST[s.id] = s; });
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rd(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function wr(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+function short(l){ return String(l).split(' / ')[0]; }
+function nm(p){ return p ? (p.nick ? p.nick + ' (' + p.name + ')' : p.name) : '?'; }
+function nick(p){ return p ? (p.nick || p.name) : '?'; }
+function slotOf(id){ for (var i = 0; i < C.slots.length; i++) if (C.slots[i].id === id) return C.slots[i]; return {id: id, label: id}; }
+
+function login(msg){
+  app.innerHTML = '<header><div><h1>จัดคน / Staff roster</h1><div class="sub">MCARE 2026 student staff</div></div></header><form class="login" id="lf" method="post" action="#">' +
+    '<input type="text" name="username" autocomplete="username" value="mcare2026-admin" readonly style="display:none">' +
+    '<label for="tok"><b>รหัสผ่าน / Password</b> <span style="font-weight:400;color:#66727C">(staff token or admin token)</span></label><input id="tok" name="password" type="password" autocomplete="current-password">' +
+    '<button type="submit">เข้าสู่หน้าจัดคน / Open</button>' + (msg ? '<div class="msg">' + esc(msg) + '</div>' : '') + '</form>';
+  document.getElementById('lf').onsubmit = function(e){ e.preventDefault(); var t = document.getElementById('tok').value.trim(); if (t) start(t); };
+}
+function api(path, opt){
+  opt = opt || {}; opt.headers = Object.assign({Authorization: 'Bearer ' + TOKEN}, opt.headers || {});
+  return fetch(API + path, opt).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
+}
+function start(t){
+  TOKEN = t; app.innerHTML = '<div class="msg">กำลังโหลด / Loading...</div>';
+  api('/staff-list').then(function(j){
+    wr(TK, t); setPeople(j.staff);
+    return api('/roster').then(function(r){ MODE = 'server'; useDoc(r.doc, r.answers); }, function(e){
+      if (e.status === 404) { MODE = 'local'; useDoc(null, []); return; }
+      throw e;
+    });
+  }).then(function(){ draw(); })
+    .catch(function(e){ if (e.message === 'Unauthorized') { wr(TK, null); login('รหัสไม่ถูกต้อง / Wrong token'); } else login('โหลดไม่สำเร็จ / Could not load: ' + e.message); });
+}
+function setPeople(list){
+  P = list.map(function(p, i){ p.rank = i + 1; p.ev = p.event || []; p.rl = p.roles || []; return p; });
+  BY = {}; P.forEach(function(p){ BY[p.email] = p; });
+}
+function blank(){
+  var a = {}; C.slots.forEach(function(s){ a[s.id] = {}; });
+  var ex = P.filter(function(p){ return (C.excludeNames || []).some(function(n){ return (p.name + ' ' + (p.nick || '')).indexOf(n) >= 0; }); }).map(function(p){ return p.email; });
+  return {assign: a, exclude: ex, published: false};
+}
+function useDoc(d, answers){
+  var local = null; try { local = JSON.parse(rd(DK) || 'null'); } catch(e){}
+  if (MODE === 'local') DOC = local || blank();
+  else if (d) DOC = {assign: d.assign || {}, exclude: d.exclude || [], published: !!d.published};
+  else if (local) { DOC = local; DOC.published = false; DIRTY = true; }
+  else DOC = blank();
+  C.slots.forEach(function(s){ if (!DOC.assign[s.id]) DOC.assign[s.id] = {}; });
+  clean();
+  ANS = {}; (answers || []).forEach(function(a){ (ANS[a.email] = ANS[a.email] || {})[a.slot] = a; });
+  SAVED = JSON.stringify(DOC);
+}
+// Drop people who are no longer in the staff list.
+function clean(){
+  Object.keys(DOC.assign).forEach(function(s){ var m = DOC.assign[s]; Object.keys(m).forEach(function(k){ m[k] = (m[k] || []).filter(function(e){ return BY[e]; }); if (!m[k].length || !ST[k]) delete m[k]; }); });
+  DOC.exclude = (DOC.exclude || []).filter(function(e){ return BY[e]; });
+}
+function changed(){ wr(DK, JSON.stringify(DOC)); DIRTY = JSON.stringify(DOC) !== SAVED; draw(); }
+function save(pub){
+  if (pub != null) DOC.published = pub;
+  if (MODE === 'local') { wr(DK, JSON.stringify(DOC)); DIRTY = false; SAVED = JSON.stringify(DOC); draw(); return; }
+  api('/roster', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(DOC)})
+    .then(function(){ SAVED = JSON.stringify(DOC); DIRTY = false; wr(DK, null); draw(); })
+    .catch(function(e){ alert('บันทึกไม่สำเร็จ / Could not save: ' + e.message); });
+}
+function refresh(){
+  if (MODE === 'local') return;
+  api('/roster').then(function(r){ ANS = {}; (r.answers || []).forEach(function(a){ (ANS[a.email] = ANS[a.email] || {})[a.slot] = a; }); if (!DIRTY && r.doc) { DOC = {assign: r.doc.assign || {}, exclude: r.doc.exclude || [], published: !!r.doc.published}; C.slots.forEach(function(s){ if (!DOC.assign[s.id]) DOC.assign[s.id] = {}; }); clean(); SAVED = JSON.stringify(DOC); } draw(); }).catch(function(){});
+}
+
+// ---------- model helpers ----------
+function excluded(e){ return DOC.exclude.indexOf(e) >= 0; }
+function where(e, slot){ var m = DOC.assign[slot]; for (var k in m) if (m[k].indexOf(e) >= 0) return k; return null; }
+function load(e){ var n = 0; C.slots.forEach(function(s){ if (where(e, s.id)) n++; }); return n; }
+function ans(e, slot){ return (ANS[e] && ANS[e][slot]) || null; }
+function avail(p, slot){ return p.ev.indexOf(slot) >= 0; }
+function need(slot, st){ return (C.needs[slot] || {})[st] || 0; }
+function list(slot, st){ return DOC.assign[slot][st] || []; }
+function working(slot, st){ return list(slot, st).filter(function(e){ var a = ans(e, slot); return !a || a.answer !== 'no'; }); }
+function stationsIn(slot){ return C.stations.filter(function(s){ return need(slot, s.id) > 0 || list(slot, s.id).length; }); }
+function gaps(slot){ var g = 0; stationsIn(slot).forEach(function(s){ if (!s.reserve) g += Math.max(0, need(slot, s.id) - working(slot, s.id).length); }); return g; }
+function hasLang(p){ return !!(p.lang && p.lang.trim()); }
+function score(p, st, slot){
+  var s = -10 * load(p.email), want = p.rl;
+  if (st.role && want.indexOf(st.role) >= 0) s += 25;
+  else if (want.indexOf('any') >= 0) s += 5;
+  else if (st.role && st.role !== 'room') s -= 6;
+  if (st.lang && hasLang(p)) s += 15;
+  var same = 0; C.slots.forEach(function(x){ if (x.id !== slot && list(x.id, st.id).indexOf(p.email) >= 0) same++; });
+  s += Math.min(same, 2) * 8;
+  return s - p.rank * 0.01;
+}
+var ORDER = ['photo', 'it', 'vip', 'reg', 'poster'];
+function fillOrder(slot){
+  var all = stationsIn(slot).filter(function(s){ return !s.reserve; });
+  var first = ORDER.map(function(id){ return ST[id]; }).filter(function(s){ return s && all.indexOf(s) >= 0; });
+  var rooms = all.filter(function(s){ return s.room; });
+  var rest = all.filter(function(s){ return first.indexOf(s) < 0 && rooms.indexOf(s) < 0; });
+  return first.concat(rooms, rest);
+}
+// Fill empty seats only; people placed by hand stay where they are.
+function auto(){
+  var pool = P.filter(function(p){ return !excluded(p.email); });
+  var slots = C.slots.slice().sort(function(a, b){
+    var ra = pool.filter(function(p){ return avail(p, a.id); }).length / Math.max(1, total(a.id)), rb = pool.filter(function(p){ return avail(p, b.id); }).length / Math.max(1, total(b.id));
+    return ra - rb;
+  });
+  slots.forEach(function(sl){
+    fillOrder(sl.id).forEach(function(st){
+      var n = need(sl.id, st.id) - working(sl.id, st.id).length;
+      for (var i = 0; i < n; i++) {
+        var c = pool.filter(function(p){ return avail(p, sl.id) && !where(p.email, sl.id); }).sort(function(a, b){ return score(b, st, sl.id) - score(a, st, sl.id); })[0];
+        if (!c) break;
+        add(sl.id, st.id, c.email);
+      }
+    });
+  });
+  slots.forEach(function(sl){
+    C.stations.filter(function(s){ return s.reserve; }).forEach(function(st){
+      var n = need(sl.id, st.id) - working(sl.id, st.id).length;
+      for (var i = 0; i < n; i++) {
+        var c = pool.filter(function(p){ return avail(p, sl.id) && !where(p.email, sl.id); }).sort(function(a, b){ return load(a.email) - load(b.email) || a.rank - b.rank; })[0];
+        if (!c) break;
+        add(sl.id, st.id, c.email);
+      }
+    });
+  });
+  changed();
+}
+function total(slot){ var n = 0; for (var k in (C.needs[slot] || {})) n += C.needs[slot][k]; return n; }
+function add(slot, st, e){ var cur = where(e, slot); if (cur) rm(slot, cur, e); (DOC.assign[slot][st] = DOC.assign[slot][st] || []).push(e); }
+function rm(slot, st, e){ var l = DOC.assign[slot][st] || []; var i = l.indexOf(e); if (i >= 0) l.splice(i, 1); if (!l.length) delete DOC.assign[slot][st]; }
+
+// ---------- drawing ----------
+function draw(){
+  var y = 0, n = 0, pend = 0, places = 0, filled = 0, gp = 0;
+  C.slots.forEach(function(s){
+    places += total(s.id); gp += gaps(s.id);
+    Object.keys(DOC.assign[s.id]).forEach(function(k){ DOC.assign[s.id][k].forEach(function(e){ filled++; var a = ans(e, s.id); if (!a) pend++; else if (a.answer === 'yes') y++; else n++; }); });
+  });
+  var h = '<header><div><h1>จัดคน / Staff roster</h1><div class="sub">' + P.length + ' คนลงทะเบียน · ตอบภายใน ' + esc(C.deadlineLabel) + '</div></div>' +
+    '<span style="display:flex;gap:6px;flex-wrap:wrap"><a href="crew.html" target="_blank" rel="noopener" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">หน้านิสิต / Student page</a><button class="ghost" id="rf">รีเฟรช</button><button class="ghost" id="out">ออก</button></span></header>';
+  if (MODE === 'local') h += '<div class="note">ทดลองจัดได้เลย ร่างจะเก็บไว้ในเครื่องนี้ ส่วนการประกาศให้นิสิตเห็นและการรับคำตอบจะใช้ได้หลังอัปเดต worker ใน Cloudflare / Draft is kept on this device until the Worker is updated.</div>';
+  h += '<div class="tools"><button id="au">จัดอัตโนมัติ (เติมช่องว่าง) / Auto-fill</button><button class="warn" id="clr">ล้างตาราง / Clear</button>' +
+    '<button id="sv"' + (DIRTY ? '' : ' class="ghost"') + '>' + (DOC.published ? 'บันทึก (นิสิตเห็นทันที) / Save' : 'บันทึกร่าง / Save draft') + '</button>' +
+    (MODE === 'server' ? (DOC.published ? '<button class="warn" id="unpub">ซ่อนจากนิสิต / Unpublish</button>' : '<button id="pub">ประกาศให้นิสิตเห็น / Publish</button>') : '') +
+    '<span class="pub">' + (DOC.published ? '● ประกาศแล้ว / Published' : '○ ยังไม่ประกาศ / Not published') + '</span>' + (DIRTY ? '<span class="dirty">มีการแก้ไขที่ยังไม่บันทึก / Unsaved changes</span>' : '') + '</div>';
+  h += '<div class="kpis"><div class="kpi"><b>' + places + '</b><span>ตำแหน่งที่ต้องใช้ / Places</span></div><div class="kpi"><b>' + filled + '</b><span>จัดแล้ว / Assigned</span></div>' +
+    '<div class="kpi' + (gp ? ' red' : '') + '"><b>' + gp + '</b><span>ยังขาด (ไม่รวมสำรอง) / Gaps</span></div><div class="kpi"><b>' + y + '</b><span>ยืนยันมาได้ / Yes</span></div>' +
+    '<div class="kpi' + (n ? ' red' : '') + '"><b>' + n + '</b><span>มาไม่ได้ / No</span></div><div class="kpi"><b>' + pend + '</b><span>ยังไม่ตอบ / No answer</span></div></div>';
+  h += '<div class="views"><button data-v="slot"' + (VIEW === 'slot' ? ' class="on"' : '') + '>ตามช่วงเวลา / By shift</button><button data-v="people"' + (VIEW === 'people' ? ' class="on"' : '') + '>รายคน / By person</button></div>';
+  h += VIEW === 'slot' ? slotView() : peopleView();
+  app.innerHTML = h;
+  bind();
+}
+function slotView(){
+  var h = '<div class="slots">' + C.slots.map(function(s){
+    var g = gaps(s.id), cnt = 0; Object.keys(DOC.assign[s.id]).forEach(function(k){ cnt += DOC.assign[s.id][k].length; });
+    return '<button data-s="' + s.id + '"' + (s.id === SLOT ? ' class="on"' : '') + '>' + esc(short(s.label)) + '<small' + (g ? ' class="gap"' : '') + '>' + cnt + '/' + total(s.id) + (g ? ' · ขาด ' + g : ' · ครบ') + '</small></button>';
+  }).join('') + '</div>';
+  var sl = slotOf(SLOT);
+  h += '<div class="slotinfo"><b>' + esc(sl.label) + '</b> · ' + esc(sl.time || '') + '</div>';
+  h += '<div class="legend"><span class="chip">รอตอบ</span><span class="chip yes">มาได้</span><span class="chip no">มาไม่ได้</span><span class="chip"><i class="dot"></i> ไม่ได้บอกว่าว่างช่วงนี้</span><span>กดชื่อเพื่อย้ายหรือเอาออก · กด + เพื่อเพิ่มคน</span></div>';
+  h += '<div class="grid">' + stationsIn(SLOT).map(function(st){
+    var l = list(SLOT, st.id), nd = need(SLOT, st.id), w = working(SLOT, st.id).length, short_ = !st.reserve && w < nd;
+    var chips = l.map(function(e){ var p = BY[e], a = ans(e, SLOT); return '<button class="chip' + (a ? (a.answer === 'yes' ? ' yes' : ' no') : '') + '" data-e="' + esc(e) + '" data-st="' + st.id + '" title="' + esc(a && a.note ? a.note : '') + '">' + (avail(p, SLOT) ? '' : '<i class="dot"></i>') + esc(nick(p)) + '</button>'; }).join('');
+    for (var i = w; i < nd; i++) chips += '<button class="chip empty" data-add="' + st.id + '">ว่าง +</button>';
+    if (w >= nd) chips += '<button class="chip add" data-add="' + st.id + '">+</button>';
+    var res = !st.reserve && short_ && list(SLOT, 'reserve').length ? '<button class="ghost" style="min-height:30px;margin-top:6px;font-size:12px" data-pull="' + st.id + '">ดึงสำรองมาแทน / Take from reserve</button>' : '';
+    return '<div class="card' + (st.reserve ? ' res' : (short_ ? ' short' : '')) + '"><h3>' + esc(short(st.label)) + '<span>' + w + '/' + nd + '</span></h3><div class="wh">' + esc(st.where || '') + '</div><div class="chips">' + chips + '</div>' + res + '</div>';
+  }).join('') + '</div>';
+  var free = P.filter(function(p){ return !excluded(p.email) && avail(p, SLOT) && !where(p.email, SLOT); });
+  h += '<div class="free"><b>ว่างช่วงนี้แต่ยังไม่ได้งาน (' + free.length + ')</b> / Free, not assigned: ' + (esc(free.map(function(p){ return nick(p) + ' [' + load(p.email) + ']'; }).join(', ')) || '-') + '</div>';
+  var ex = DOC.exclude.map(function(e){ return nick(BY[e]); });
+  if (ex.length) h += '<div class="free" style="color:#66727C">ไม่จัดงาน (ผู้จัดการ) / Not rostered: ' + esc(ex.join(', ')) + '</div>';
+  return h;
+}
+function peopleView(){
+  var rows = P.slice().sort(function(a, b){ return excluded(a.email) - excluded(b.email) || a.rank - b.rank; });
+  var noans = P.filter(function(p){ return !excluded(p.email) && C.slots.some(function(s){ return where(p.email, s.id) && !ans(p.email, s.id); }); });
+  var h = '<div class="tools"><button class="ghost" id="cpl">คัดลอก LINE ID คนที่ยังไม่ตอบ (' + noans.length + ') / Copy LINE IDs of people who have not answered</button></div>';
+  h += '<div class="tablewrap"><table class="people"><thead><tr><th>#</th><th>ชื่อ / Name</th><th>งาน / Shifts</th><th>สนใจ / Wants</th><th>ภาษา / Lang</th><th>ไม่จัดงาน</th></tr></thead><tbody>';
+  rows.forEach(function(p){
+    var tags = C.slots.map(function(s){ var w = where(p.email, s.id); if (!w) return ''; var a = ans(p.email, s.id); return '<span class="tag' + (a ? ' ' + a.answer : '') + '" title="' + esc(a && a.note ? a.note : '') + '">' + esc(short(s.label).replace(/ ธ\.ค\./, '')) + ' ' + esc(short(ST[w].label)) + '</span>'; }).join('');
+    var wants = p.rl.map(function(r){ for (var i = 0; i < C.roles.length; i++) if (C.roles[i][0] === r) return short(C.roles[i][1]); return r; }).join(', ');
+    h += '<tr' + (excluded(p.email) ? ' style="opacity:.55"' : '') + '><td>' + p.rank + '</td><td><b>' + esc(nm(p)) + '</b><br><small>' + esc([p.level && short(p.level), 'ว่าง ' + p.ev.length + ' ช่วง', 'ได้ ' + load(p.email) + ' ช่วง'].filter(Boolean).join(' · ')) + '</small></td><td>' + (tags || '<small>-</small>') + '</td><td><small>' + esc(wants) + '</small></td><td><small>' + esc(p.lang || '') + '</small></td>' +
+      '<td><input type="checkbox" data-x="' + esc(p.email) + '"' + (excluded(p.email) ? ' checked' : '') + ' aria-label="ไม่จัดงาน"></td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+function bind(){
+  var g = function(id){ return document.getElementById(id); };
+  g('rf').onclick = refresh;
+  g('out').onclick = function(){ wr(TK, null); login(''); };
+  g('au').onclick = auto;
+  g('clr').onclick = function(){ if (confirm('ล้างตารางทั้งหมด? / Clear the whole roster?')) { C.slots.forEach(function(s){ DOC.assign[s.id] = {}; }); changed(); } };
+  g('sv').onclick = function(){ save(null); };
+  if (g('pub')) g('pub').onclick = function(){ if (confirm('ประกาศให้นิสิตเห็นตารางงาน? / Publish to students?')) save(true); };
+  if (g('unpub')) g('unpub').onclick = function(){ save(false); };
+  [].forEach.call(app.querySelectorAll('.views button'), function(b){ b.onclick = function(){ VIEW = b.getAttribute('data-v'); draw(); }; });
+  [].forEach.call(app.querySelectorAll('.slots button'), function(b){ b.onclick = function(){ SLOT = b.getAttribute('data-s'); draw(); }; });
+  [].forEach.call(app.querySelectorAll('.chip[data-e]'), function(b){ b.onclick = function(){ chipMenu(b.getAttribute('data-e'), b.getAttribute('data-st')); }; });
+  [].forEach.call(app.querySelectorAll('[data-add]'), function(b){ b.onclick = function(){ picker(b.getAttribute('data-add'), null); }; });
+  [].forEach.call(app.querySelectorAll('[data-pull]'), function(b){ b.onclick = function(){ pull(b.getAttribute('data-pull')); }; });
+  [].forEach.call(app.querySelectorAll('input[data-x]'), function(b){ b.onchange = function(){
+    var e = b.getAttribute('data-x');
+    if (b.checked) { DOC.exclude.push(e); C.slots.forEach(function(s){ var w = where(e, s.id); if (w) rm(s.id, w, e); }); }
+    else DOC.exclude = DOC.exclude.filter(function(x){ return x !== e; });
+    changed();
+  }; });
+  if (g('cpl')) g('cpl').onclick = function(){
+    var s = P.filter(function(p){ return !excluded(p.email) && C.slots.some(function(x){ return where(p.email, x.id) && !ans(p.email, x.id); }); }).map(function(p){ return nm(p) + ': ' + (p.line || ''); }).join('\n');
+    var btn = this, t = btn.textContent;
+    (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function(){ btn.textContent = 'คัดลอกแล้ว / Copied'; setTimeout(function(){ btn.textContent = t; }, 1500); }, function(){ prompt('คัดลอกข้อความนี้ / Copy this text', s); });
+  };
+}
+// Move the reserve who has answered "yes" (or not yet answered) into a short station.
+function pull(st){
+  var r = list(SLOT, 'reserve').slice().sort(function(a, b){ var x = ans(a, SLOT), y = ans(b, SLOT); var va = x ? (x.answer === 'yes' ? 0 : 2) : 1, vb = y ? (y.answer === 'yes' ? 0 : 2) : 1; return va - vb; })[0];
+  if (!r || (ans(r, SLOT) && ans(r, SLOT).answer === 'no')) { alert('ไม่มีสำรองที่มาได้ / No reserve available'); return; }
+  add(SLOT, st, r); changed();
+}
+function open(html){ box.innerHTML = html; sheet.style.display = 'flex'; }
+function close(){ sheet.style.display = 'none'; }
+sheet.onclick = function(e){ if (e.target === sheet) close(); };
+function chipMenu(e, st){
+  var p = BY[e], a = ans(e, SLOT);
+  var h = '<h2>' + esc(nm(p)) + '</h2><div class="hint">' + esc(short(slotOf(SLOT).label)) + ' · ' + esc(short(ST[st].label)) + ' · ' + (a ? (a.answer === 'yes' ? 'ยืนยันมาได้' : 'แจ้งว่ามาไม่ได้') + (a.note ? ': ' + esc(a.note) : '') : 'ยังไม่ตอบ') + (avail(p, SLOT) ? '' : ' · ไม่ได้บอกว่าว่างช่วงนี้') + '<br>' + esc(p.phone || '') + ' · LINE ' + esc(p.line || '') + '</div>';
+  h += '<button class="opt" data-do="swap"><b>เปลี่ยนเป็นคนอื่น / Replace</b></button>';
+  stationsIn(SLOT).forEach(function(s){ if (s.id !== st) h += '<button class="opt' + (s.reserve ? ' resv' : '') + '" data-do="mv" data-to="' + s.id + '"><span>ย้ายไป / Move to <b>' + esc(short(s.label)) + '</b></span><span class="ld">' + working(SLOT, s.id).length + '/' + need(SLOT, s.id) + '</span></button>'; });
+  h += '<button class="opt" data-do="rm" style="color:#BE654C"><b>เอาออกจากช่วงนี้ / Remove</b></button><button class="opt" data-do="x"><span>ปิด / Close</span></button>';
+  open(h);
+  [].forEach.call(box.querySelectorAll('[data-do]'), function(b){ b.onclick = function(){
+    var d = b.getAttribute('data-do');
+    if (d === 'rm') { rm(SLOT, st, e); close(); changed(); }
+    else if (d === 'mv') { add(SLOT, b.getAttribute('data-to'), e); close(); changed(); }
+    else if (d === 'swap') picker(st, e);
+    else close();
+  }; });
+}
+function picker(st, replace){
+  var S = ST[st], all = P.filter(function(p){ return !excluded(p.email) && p.email !== replace; });
+  var showAll = false;
+  function render(){
+    var c = all.filter(function(p){ var w = where(p.email, SLOT); return (w === null || w === 'reserve') && (showAll || avail(p, SLOT)); })
+      .sort(function(a, b){ var ra = where(a.email, SLOT) === 'reserve' ? 0 : 1, rb = where(b.email, SLOT) === 'reserve' ? 0 : 1; return ra - rb || score(b, S, SLOT) - score(a, S, SLOT); });
+    var h = '<h2>' + (replace ? 'เปลี่ยนคน / Replace' : 'เพิ่มคน / Add') + ': ' + esc(short(S.label)) + '</h2><div class="hint">' + esc(short(slotOf(SLOT).label)) + ' · เรียงจากเหมาะที่สุด ตัวเลขขวาคือจำนวนช่วงที่ได้แล้ว / Best match first; the number is shifts already assigned.</div>' +
+      '<label style="font-size:13px;display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="sa"' + (showAll ? ' checked' : '') + ' style="min-height:0"> แสดงคนที่ไม่ได้บอกว่าว่างช่วงนี้ด้วย / Include people not marked free</label>';
+    h += c.map(function(p){
+      var r = where(p.email, SLOT) === 'reserve', wants = p.rl.indexOf(S.role) >= 0 ? ' · สนใจงานนี้' : '';
+      return '<button class="opt' + (r ? ' resv' : '') + '" data-p="' + esc(p.email) + '"><span><b>' + esc(nm(p)) + '</b><br><small>' + (r ? 'สำรองช่วงนี้ · ' : '') + (avail(p, SLOT) ? '' : 'ไม่ได้บอกว่าว่าง · ') + esc(p.lang ? 'ภาษา: ' + p.lang : '') + esc(wants) + '</small></span><span class="ld">' + load(p.email) + '</span></button>';
+    }).join('') || '<div class="hint">ไม่มีคนว่าง / No one free</div>';
+    h += '<button class="opt" data-c="1"><span>ปิด / Close</span></button>';
+    open(h);
+    document.getElementById('sa').onchange = function(){ showAll = this.checked; render(); };
+    box.querySelector('[data-c]').onclick = close;
+    [].forEach.call(box.querySelectorAll('[data-p]'), function(b){ b.onclick = function(){ if (replace) rm(SLOT, st, replace); add(SLOT, st, b.getAttribute('data-p')); close(); changed(); }; });
+  }
+  render();
+}
+setInterval(function(){ if (!document.hidden && sheet.style.display !== 'flex') refresh(); }, 60000);
+var t0 = rd(TK); if (t0) start(t0); else login('');
+})();
+</script>
+</body>
+</html>

@@ -9,6 +9,11 @@
 //           POST /staff-shirt     change only the shirt size of an existing record, by email (public)
 //           GET  /staff-list      all staff records (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
 //           POST /staff-pickup    mark a shirt as handed out ({email, size}) or undo ({email, size: null}) (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
+// Roster:   GET  /roster          roster document and all answers (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
+//           POST /roster          save the roster document {assign, exclude, published} (same auth)
+//           POST /my-roster       a student's own shifts {email, pin} (pin = last 4 digits of the phone in the staff form; public)
+//           POST /my-answer       a student's answer for one shift {email, pin, slot, answer: "yes" | "no", note} (public)
+//           Tables roster_doc and roster_ans are created on first use.
 // Gifts:    /submit returns a gift code (not linked to the answers, so the survey stays anonymous)
 //           POST /claim           mark a gift code as collected (X-Desk-Token: <DESK_TOKEN>)
 //           GET  /claim-stats     codes issued and collected (X-Desk-Token)
@@ -259,6 +264,68 @@ export default {
       if (size === null) await env.DB.prepare("UPDATE staff SET data = json_remove(data, '$.shirt_got', '$.shirt_at') WHERE email = ?").bind(email).run();
       else await env.DB.prepare("UPDATE staff SET data = json_set(data, '$.shirt_got', ?, '$.shirt_at', ?) WHERE email = ?").bind(size, at, email).run();
       return json({ ok: true, email, shirt_got: size, shirt_at: at }, 200, origin);
+    }
+    if (["/roster", "/my-roster", "/my-answer"].includes(url.pathname)) {
+      await env.DB.batch([
+        env.DB.prepare("CREATE TABLE IF NOT EXISTS roster_doc (id INTEGER PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT)"),
+        env.DB.prepare("CREATE TABLE IF NOT EXISTS roster_ans (email TEXT NOT NULL, slot TEXT NOT NULL, answer TEXT NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY (email, slot))"),
+      ]);
+      const doc = async () => { const r = await env.DB.prepare("SELECT data, updated_at, published_at FROM roster_doc WHERE id = 1").first(); return r ? { ...JSON.parse(r.data), updated_at: r.updated_at, published_at: r.published_at } : null; };
+      if (url.pathname === "/roster") {
+        const auth = request.headers.get("Authorization") || "";
+        const okAdmin = env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
+        const okStaff = env.STAFF_TOKEN && auth === `Bearer ${env.STAFF_TOKEN}`;
+        if (!okAdmin && !okStaff) return json({ ok: false, error: "Unauthorized" }, 401, origin);
+        if (request.method === "GET") {
+          const { results } = await env.DB.prepare("SELECT email, slot, answer, note, at FROM roster_ans").all();
+          return json({ ok: true, doc: await doc(), answers: results }, 200, origin);
+        }
+        if (request.method === "POST") {
+          if (Number(request.headers.get("Content-Length") || 0) > 300000) return json({ ok: false, error: "Too large" }, 413, origin);
+          let b;
+          try { b = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON" }, 400, origin); }
+          if (!b || typeof b.assign !== "object" || Array.isArray(b.assign)) return json({ ok: false, error: "Missing assign" }, 400, origin);
+          const now = new Date().toISOString();
+          const data = JSON.stringify({ assign: b.assign, exclude: Array.isArray(b.exclude) ? b.exclude : [], published: !!b.published });
+          await env.DB.prepare("INSERT INTO roster_doc (id, data, updated_at, published_at) VALUES (1, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at, published_at = COALESCE(excluded.published_at, roster_doc.published_at)")
+            .bind(data, now, b.published ? now : null).run();
+          return json({ ok: true, updated_at: now }, 200, origin);
+        }
+      }
+      if (request.method !== "POST") return json({ ok: false, error: "Not found" }, 404, origin);
+      if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ ok: false, error: "Origin not allowed" }, 403, origin);
+      let b;
+      try { b = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON" }, 400, origin); }
+      const email = String((b && b.email) || "").trim().toLowerCase().slice(0, 120);
+      const pin = String((b && b.pin) || "").replace(/\D/g, "");
+      const me = await env.DB.prepare("SELECT data FROM staff WHERE email = ?").bind(email).first();
+      const meData = me ? JSON.parse(me.data) : null;
+      const digits = meData ? String(meData.phone || "").replace(/\D/g, "") : "";
+      if (!meData || pin.length !== 4 || digits.slice(-4) !== pin) return json({ ok: false, error: "Email or digits do not match" }, 401, origin);
+      if (url.pathname === "/my-answer") {
+        const slot = String(b.slot || "");
+        const answer = String(b.answer || "");
+        if (!/^d\d\d_(am|pm|ev)$/.test(slot) || !["yes", "no"].includes(answer)) return json({ ok: false, error: "Invalid answer" }, 400, origin);
+        const note = typeof b.note === "string" ? b.note.trim().slice(0, 300) : null;
+        const at = new Date().toISOString();
+        await env.DB.prepare("INSERT INTO roster_ans (email, slot, answer, note, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(email, slot) DO UPDATE SET answer = excluded.answer, note = excluded.note, at = excluded.at")
+          .bind(email, slot, answer, note, at).run();
+        return json({ ok: true, slot, answer, at }, 200, origin);
+      }
+      const d = await doc();
+      const name = meData.nick || meData.name;
+      if (!d || !d.published) return json({ ok: true, published: false, name }, 200, origin);
+      const { results: all } = await env.DB.prepare("SELECT email, data FROM staff").all();
+      const who = {};
+      for (const r of all) { try { const x = JSON.parse(r.data); who[r.email] = x.nick ? `${x.nick} (${x.name})` : x.name; } catch {} }
+      const shifts = [];
+      for (const [slot, st] of Object.entries(d.assign || {})) {
+        for (const [station, list] of Object.entries(st || {})) {
+          if (Array.isArray(list) && list.includes(email)) shifts.push({ slot, station, partners: list.filter(e => e !== email).map(e => who[e] || "") });
+        }
+      }
+      const { results: ans } = await env.DB.prepare("SELECT slot, answer, note, at FROM roster_ans WHERE email = ?").bind(email).all();
+      return json({ ok: true, published: true, name, shifts, answers: ans, updated_at: d.published_at || d.updated_at }, 200, origin);
     }
     if (url.pathname === "/staff-list" && request.method === "GET") {
       // ADMIN_TOKEN, or STAFF_TOKEN for team members who should see only the staff list

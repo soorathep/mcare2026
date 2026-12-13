@@ -30,6 +30,7 @@ def build():
     build_survey()
     build_judging(data)
     build_staff()
+    build_roster()
     print(f"Built index.html ({len(out)//1024} KB): {len(data['sessions'])} sessions, "
           f"{len(data['talks'])} talks, {len(data['posters'])} posters")
 
@@ -118,6 +119,40 @@ def build_staff():
         tpl = open(p("src", src), encoding="utf-8").read()
         open(p(out), "w", encoding="utf-8").write(tpl.replace("/*STAFF*/", js))
     print("Built staff.html, staff-admin.html, shirt.html and shirt-desk.html")
+
+def build_roster():
+    path = p("data", "roster.json")
+    if not os.path.exists(path): return
+    ro = json.load(open(path, encoding="utf-8"))
+    st = json.load(open(p("data", "staff.json"), encoding="utf-8"))
+    prog = json.load(open(p("data", "program.json"), encoding="utf-8"))
+    floor = lambda f: "ชั้น " + f.split()[-1] if f else ""
+    rooms = [{"id": "r_" + r["id"], "label": r["name"], "where": floor(r.get("floor", "")), "room": True, "role": "room", "duty": ro.get("roomDuty", "")} for r in prog["rooms"]]
+    stations = rooms + ro["stations"]
+    ids = [s["id"] for s in stations]
+    if len(ids) != len(set(ids)): sys.exit("roster.json: station ids must be unique")
+    slots = {s["id"] for s in ro["slots"]}
+    needs = {}
+    for s in ro["slots"]:
+        day, half = s["id"].split("_")
+        date = "2026-12-" + day[1:]
+        used = sorted({x["room"] for x in prog["sessions"] if x["day"] == date and half != "ev" and (x["start"] < "12:30") == (half == "am")})
+        n = {"r_" + r: ro.get("roomNeed", 2) for r in used}
+        for k, v in ro.get("needs", {}).get(s["id"], {}).items():
+            if k not in ids: sys.exit(f"roster.json: unknown station {k} in needs.{s['id']}")
+            n[k] = v
+        needs[s["id"]] = {k: n[k] for k in ids if n.get(k)}
+    for k in ro.get("needs", {}):
+        if k not in slots: sys.exit(f"roster.json: unknown slot {k} in needs")
+    payload = {k: ro[k] for k in ("title", "deadline", "deadlineLabel", "center", "excludeNames", "slots") if k in ro}
+    payload.update({"endpoint": st["endpoint"], "stations": stations, "needs": needs, "roles": st["roles"]})
+    js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    for src, out in (("roster_template.html", "roster.html"), ("crew_template.html", "crew.html")):
+        if not os.path.exists(p("src", src)): continue
+        tpl = open(p("src", src), encoding="utf-8").read()
+        open(p(out), "w", encoding="utf-8").write(tpl.replace("/*ROSTER*/", js))
+    total = sum(sum(v.values()) for v in needs.values())
+    print(f"Built roster.html and crew.html: {len(ro['slots'])} slots, {len(stations)} stations, {total} places")
 
 def serve(port=8000):
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)

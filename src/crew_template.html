@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MCARE 2026 ตารางงานนิสิต / My shifts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F6E6B;--amber:#E29A2D;--rust:#BE654C;--ink:#1C242B;--graphite:#333F4A;--slate:#66727C;--mist:#B9C1C6;--paper:#F3F0EB;--line:#E6E2DA;--soft:#F7F5F1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;line-height:1.5}
+.wrap{max-width:620px;margin:0 auto;padding-bottom:40px}
+header{background:var(--ink);color:#fff;padding:18px 16px}
+h1{margin:0;font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:22px}
+header .sub{font-size:13px;color:#B9C1C6}
+.box{margin:14px 12px 0;background:#fff;border-radius:14px;padding:16px}
+label{display:block;font-weight:600;font-size:14px;margin:8px 0 4px}
+input,textarea{width:100%;min-height:46px;border:1px solid var(--mist);border-radius:10px;padding:0 12px;font:400 16px "IBM Plex Sans Thai",sans-serif;color:var(--ink)}
+textarea{min-height:60px;padding:8px 12px}
+button{min-height:46px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 15px "IBM Plex Sans Thai",sans-serif;padding:0 16px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--mist)}
+button.no{background:#fff;color:var(--rust);border:1px solid #E8C3B7}
+button.no.on{background:var(--rust);color:#fff;border-color:var(--rust)}
+button.yes{background:#fff;color:var(--teal);border:1px solid #A9D3D0}
+button.yes.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.hint{font-size:13px;color:var(--slate)}
+.err{color:var(--rust);font-size:14px;margin-top:8px}
+.hello{font-size:17px;font-weight:600}
+.dl{margin-top:4px;font-size:13px;color:#7A4E0B;background:#FBEFD9;border-radius:10px;padding:8px 10px}
+.shift{margin:10px 12px 0;background:#fff;border-radius:14px;padding:14px;border-left:6px solid var(--mist)}
+.shift.yes{border-left-color:var(--teal)}
+.shift.no{border-left-color:var(--rust)}
+.shift.res{background:#FFFBF3}
+.when{font-weight:700;font-size:16px}
+.time{font-size:13px;color:var(--slate)}
+.what{margin-top:8px;font-size:17px;font-weight:600;color:var(--teal)}
+.where{font-size:14px;color:var(--graphite)}
+.duty{font-size:14px;margin-top:6px}
+.with{font-size:14px;margin-top:6px;color:var(--graphite)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1}
+.state{font-size:13px;margin-top:8px;font-weight:600}
+.state.yes{color:var(--teal)}
+.state.no{color:var(--rust)}
+a{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script id="data" type="application/json">/*ROSTER*/</script>
+<script>
+(function(){
+"use strict";
+var C = JSON.parse(document.getElementById('data').textContent);
+var API = C.endpoint.replace(/\/$/, '');
+var KK = 'mcare2026-crew';
+var app = document.getElementById('app');
+var ST = {}; C.stations.forEach(function(s){ ST[s.id] = s; });
+var ME = null, DATA = null;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rd(){ try { return JSON.parse(localStorage.getItem(KK) || 'null'); } catch(e){ return null; } }
+function wr(v){ try { if (v) localStorage.setItem(KK, JSON.stringify(v)); else localStorage.removeItem(KK); } catch(e){} }
+function post(path, body){
+  return fetch(API + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
+}
+var HEAD = '<header><h1>ตารางงานนิสิต / My shifts</h1><div class="sub">MCARE 2026 · Millennium Hilton Bangkok · 14 ถึง 18 ธ.ค.</div></header>';
+function login(msg){
+  app.innerHTML = HEAD + '<form class="box" id="lf"><div class="hint">ใช้อีเมลที่กรอกตอนลงทะเบียนช่วยงาน และเลข 4 ตัวท้ายของเบอร์โทรที่ให้ไว้ / Use the email from your staff sign-up and the last 4 digits of your phone number.</div>' +
+    '<label for="em">อีเมล / Email</label><input id="em" type="email" autocomplete="email" required>' +
+    '<label for="pn">เลข 4 ตัวท้ายเบอร์โทร / Last 4 digits of your phone</label><input id="pn" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>' +
+    '<div style="margin-top:12px"><button type="submit" style="width:100%">ดูตารางงาน / Show my shifts</button></div>' + (msg ? '<div class="err">' + esc(msg) + '</div>' : '') + '</form>';
+  document.getElementById('lf').onsubmit = function(e){ e.preventDefault(); go({email: document.getElementById('em').value.trim().toLowerCase(), pin: document.getElementById('pn').value.trim()}); };
+}
+function go(me){
+  app.innerHTML = HEAD + '<div class="box hint">กำลังโหลด / Loading...</div>';
+  post('/my-roster', me).then(function(j){ ME = me; DATA = j; wr(me); draw(); })
+    .catch(function(e){
+      if (e.status === 401) { wr(null); login('อีเมลหรือเลขท้ายเบอร์ไม่ตรงกับที่ลงทะเบียนไว้ / Email or digits do not match your sign-up.'); }
+      else if (e.status === 404) login('ระบบตารางงานยังไม่เปิด ลองใหม่ภายหลัง / The roster is not open yet. Please try again later.');
+      else login('โหลดไม่สำเร็จ / Could not load: ' + e.message);
+    });
+}
+function slotIdx(id){ for (var i = 0; i < C.slots.length; i++) if (C.slots[i].id === id) return i; return 99; }
+function draw(){
+  var h = HEAD + '<div class="box"><div class="hello">สวัสดี ' + esc(DATA.name) + '</div>';
+  if (!DATA.published) {
+    app.innerHTML = h + '<div class="hint" style="margin-top:6px">ยังไม่ได้ประกาศตารางงาน จะแจ้งในกลุ่ม LINE เมื่อพร้อม / The roster has not been published yet. We will tell you in the LINE group.</div>' + out() + '</div>';
+    bindOut(); return;
+  }
+  var A = {}; (DATA.answers || []).forEach(function(a){ A[a.slot] = a; });
+  var S = (DATA.shifts || []).slice().sort(function(a, b){ return slotIdx(a.slot) - slotIdx(b.slot); });
+  var open = S.filter(function(s){ return !A[s.slot]; }).length;
+  h += '<div class="hint" style="margin-top:4px">คุณได้รับงาน ' + S.length + ' ช่วง กรุณากดยืนยันทุกช่วง / You have ' + S.length + ' shifts. Please answer each one.</div>';
+  if (open) h += '<div class="dl">ยังไม่ได้ตอบ ' + open + ' ช่วง · ตอบภายใน ' + esc(C.deadlineLabel) + '</div>';
+  h += out() + '</div>';
+  if (!S.length) h += '<div class="box hint">ยังไม่มีงานที่ได้รับ / No shifts assigned to you yet.</div>';
+  S.forEach(function(s){
+    var sl = C.slots[slotIdx(s.slot)] || {label: s.slot}, st = ST[s.station] || {label: s.station}, a = A[s.slot];
+    var cls = (a ? ' ' + a.answer : '') + (st.reserve ? ' res' : '');
+    h += '<div class="shift' + cls + '"><div class="when">' + esc(sl.label) + '</div><div class="time">' + esc(sl.time || '') + '</div>' +
+      '<div class="what">' + esc(st.label) + '</div><div class="where">ที่ / Where: ' + esc(st.reserve ? C.center : (st.where || '')) + '</div>' +
+      (st.duty ? '<div class="duty">' + esc(st.duty) + '</div>' : '') +
+      (s.partners && s.partners.length ? '<div class="with">ทำงานกับ / With: ' + esc(s.partners.join(', ')) + '</div>' : '') +
+      '<div class="btns"><button class="yes' + (a && a.answer === 'yes' ? ' on' : '') + '" data-s="' + esc(s.slot) + '" data-a="yes">มาได้ / Yes</button><button class="no' + (a && a.answer === 'no' ? ' on' : '') + '" data-s="' + esc(s.slot) + '" data-a="no">มาไม่ได้ / No</button></div>' +
+      (a ? '<div class="state ' + a.answer + '">' + (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้' : 'แจ้งแล้วว่ามาไม่ได้' + (a.note ? ': ' + esc(a.note) : '')) + '</div>' : '') + '</div>';
+  });
+  h += '<div class="box hint">ถ้าจำเป็นต้องเปลี่ยนหลังจากยืนยันแล้ว ให้กดตอบใหม่ และแจ้งหัวหน้านิสิตใน LINE ด้วย / If your plans change after you answer, change your answer here and tell the student leader on LINE.</div>';
+  app.innerHTML = h; bindOut();
+  [].forEach.call(app.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ answer(b.getAttribute('data-s'), b.getAttribute('data-a'), b); }; });
+}
+function out(){ return '<div style="margin-top:10px"><button class="ghost" id="out" style="min-height:36px;font-size:13px">ไม่ใช่ฉัน / Not me</button> <button class="ghost" id="rf" style="min-height:36px;font-size:13px">รีเฟรช / Refresh</button></div>'; }
+function bindOut(){ document.getElementById('out').onclick = function(){ wr(null); ME = null; login(''); }; var r = document.getElementById('rf'); if (r) r.onclick = function(){ go(ME); }; }
+function answer(slot, a, btn){
+  var note = null;
+  if (a === 'no') { note = prompt('เหตุผลสั้น ๆ (ไม่บังคับ) / Reason (optional)', ''); if (note === null) return; }
+  btn.disabled = true;
+  post('/my-answer', {email: ME.email, pin: ME.pin, slot: slot, answer: a, note: note})
+    .then(function(j){ var f = false; (DATA.answers = DATA.answers || []).forEach(function(x){ if (x.slot === slot) { x.answer = a; x.note = note; f = true; } }); if (!f) DATA.answers.push({slot: slot, answer: a, note: note, at: j.at}); draw(); })
+    .catch(function(e){ btn.disabled = false; alert('บันทึกไม่สำเร็จ / Could not save: ' + e.message); });
+}
+var me = rd(); if (me && me.email && me.pin) go(me); else login('');
+})();
+</script>
+</body>
+</html>
