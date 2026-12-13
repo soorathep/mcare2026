@@ -21,6 +21,7 @@
   "2XL",
   "3XL"
  ],
+ "shirtStock": {"XXS": 0, "XS": 3, "S": 3, "M": 13, "L": 22, "XL": 14, "2XL": 3, "3XL": 2},
  "meetDays": [
   [
    "mon",

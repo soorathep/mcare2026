@@ -8,6 +8,7 @@
 // Staff:    POST /staff           student staff sign-up; same email updates the record (public)
 //           POST /staff-shirt     change only the shirt size of an existing record, by email (public)
 //           GET  /staff-list      all staff records (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
+//           POST /staff-pickup    mark a shirt as handed out ({email, size}) or undo ({email, size: null}) (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
 // Gifts:    /submit returns a gift code (not linked to the answers, so the survey stays anonymous)
 //           POST /claim           mark a gift code as collected (X-Desk-Token: <DESK_TOKEN>)
 //           GET  /claim-stats     codes issued and collected (X-Desk-Token)
@@ -222,7 +223,10 @@ export default {
       const c = validateStaff(body);
       if (typeof c === "string") return json({ ok: false, error: c }, 400, origin);
       const now = new Date().toISOString();
-      const old = await env.DB.prepare("SELECT email FROM staff WHERE email = ?").bind(c.email).first();
+      const old = await env.DB.prepare("SELECT email, data FROM staff WHERE email = ?").bind(c.email).first();
+      if (old) { // keep the shirt hand-out record when a student updates the form
+        try { const o = JSON.parse(old.data); if (o.shirt_got) { c.shirt_got = o.shirt_got; c.shirt_at = o.shirt_at; } } catch {}
+      }
       await env.DB.prepare("INSERT INTO staff (email, created_at, updated_at, data) VALUES (?, ?, ?, ?) ON CONFLICT(email) DO UPDATE SET updated_at = excluded.updated_at, data = excluded.data")
         .bind(c.email, now, now, JSON.stringify(c)).run();
       return json({ ok: true, updated: !!old }, 200, origin);
@@ -238,6 +242,23 @@ export default {
       if (!row) return json({ ok: false, error: "Email not found" }, 404, origin);
       await env.DB.prepare("UPDATE staff SET updated_at = ?, data = json_set(data, '$.shirt', ?) WHERE email = ?").bind(new Date().toISOString(), shirt, email).run();
       return json({ ok: true }, 200, origin);
+    }
+    if (url.pathname === "/staff-pickup" && request.method === "POST") {
+      const auth = request.headers.get("Authorization") || "";
+      const okAdmin = env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
+      const okStaff = env.STAFF_TOKEN && auth === `Bearer ${env.STAFF_TOKEN}`;
+      if (!okAdmin && !okStaff) return json({ ok: false, error: "Unauthorized" }, 401, origin);
+      let b;
+      try { b = await request.json(); } catch { return json({ ok: false, error: "Invalid JSON" }, 400, origin); }
+      const email = String((b && b.email) || "").trim().toLowerCase().slice(0, 120);
+      const size = b && b.size != null ? String(b.size) : null;
+      if (size !== null && !["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL"].includes(size)) return json({ ok: false, error: "Invalid size" }, 400, origin);
+      const row = await env.DB.prepare("SELECT email FROM staff WHERE email = ?").bind(email).first();
+      if (!row) return json({ ok: false, error: "Email not found" }, 404, origin);
+      const at = size === null ? null : (typeof b.at === "string" && /^\d{4}-\d\d-\d\dT/.test(b.at) ? b.at.slice(0, 30) : new Date().toISOString());
+      if (size === null) await env.DB.prepare("UPDATE staff SET data = json_remove(data, '$.shirt_got', '$.shirt_at') WHERE email = ?").bind(email).run();
+      else await env.DB.prepare("UPDATE staff SET data = json_set(data, '$.shirt_got', ?, '$.shirt_at', ?) WHERE email = ?").bind(size, at, email).run();
+      return json({ ok: true, email, shirt_got: size, shirt_at: at }, 200, origin);
     }
     if (url.pathname === "/staff-list" && request.method === "GET") {
       // ADMIN_TOKEN, or STAFF_TOKEN for team members who should see only the staff list
