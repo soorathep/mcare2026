@@ -25,23 +25,22 @@
   {"id": "cloak", "label": "Cloakroom (ฝากของ ปฐมพยาบาล ของหาย)", "where": "ชั้น 2", "duty": "รับฝากกระเป๋า ออกบัตรรับคืน ดูแลชุดปฐมพยาบาลและของหาย"},
   {"id": "lift2", "label": "จุดลิฟต์ชั้น 2 / Lifts, Level 2", "where": "หน้าลิฟต์ชั้น 2", "duty": "บอกทางไปห้องชั้น 30 และสลับให้เพื่อนในห้องบรรยายได้พัก"},
   {"id": "lift30", "label": "จุดลิฟต์ชั้น 30 / Lifts, Level 30", "where": "หน้าลิฟต์ชั้น 30", "duty": "บอกทางไปห้องชั้น 30 และสลับให้เพื่อนในห้องบรรยายได้พัก"},
-  {"id": "photo", "label": "ถ่ายภาพ / Photo", "where": "ทุกห้อง", "role": "photo", "duty": "ถ่ายภาพ Plenary พิธีเปิด กิจกรรมเด่น และภาพหมู่"},
   {"id": "it", "label": "IT และเว็บ / IT and web", "where": "ทุกห้อง", "role": "it", "duty": "ดูป้าย QR ห้อง ช่วยแก้ปัญหาเครื่องฉายและอินเทอร์เน็ต"},
-  {"id": "banquet", "label": "งานเลี้ยง / Banquet", "where": "Grand Ballroom ชั้น 2", "duty": "ตรวจคูปอง พาไปที่นั่ง ช่วยงานพิธีบนเวที"},
+  {"id": "banquet", "label": "งานเลี้ยง / Banquet", "where": "Grand Ballroom ชั้น 2", "duty": "ตรวจคูปอง พาไปที่นั่ง ช่วยงานพิธีบนเวที และถ่ายภาพบรรยากาศ"},
   {"id": "reserve", "label": "สำรองกองกลาง / Reserve", "where": "Pre-function ชั้น 2 ข้างโต๊ะลงทะเบียน", "reserve": true, "duty": "นั่งประจำจุดกลาง พร้อมไปแทนคนที่ขาดหรือช่วยจุดที่คนไม่พอ"}
  ],
- "roomDuty": "2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม",
+ "roomDuty": "2 คนต่อห้อง: คนหนึ่งดูเวลาและเครื่องฉาย อีกคนถือไมค์ตอน Q&A และดูแลประตู ผลัดกันพัก เช็กสไลด์กับวิทยากรก่อนเริ่ม และถ่ายภาพวิทยากรทุกคนกับบรรยากาศในห้อง",
  "needs": {
-  "d14_am": {"reg": 7, "vip": 3, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d14_pm": {"reg": 3, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d15_am": {"reg": 2, "vip": 2, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d15_pm": {"reg": 2, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d16_am": {"reg": 2, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d16_pm": {"reg": 2, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d16_ev": {"banquet": 4, "photo": 1},
-  "d17_am": {"reg": 2, "vip": 1, "poster": 4, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d17_pm": {"reg": 2, "vip": 1, "poster": 4, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d18_am": {"reg": 2, "vip": 1, "poster": 4, "cloak": 2, "lift2": 1, "lift30": 1, "photo": 1, "it": 1, "reserve": 3},
-  "d18_pm": {"r_ab": 2, "vip": 1, "cloak": 2, "photo": 1, "reserve": 2}
+  "d14_am": {"reg": 7, "vip": 3, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d14_pm": {"reg": 3, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d15_am": {"reg": 2, "vip": 2, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d15_pm": {"reg": 2, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d16_am": {"reg": 2, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d16_pm": {"reg": 2, "vip": 1, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d16_ev": {"banquet": 4},
+  "d17_am": {"reg": 2, "vip": 1, "poster": 4, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d17_pm": {"reg": 2, "vip": 1, "poster": 4, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d18_am": {"reg": 2, "vip": 1, "poster": 4, "cloak": 2, "lift2": 1, "lift30": 1, "it": 1, "reserve": 3},
+  "d18_pm": {"r_ab": 2, "vip": 1, "cloak": 2, "reserve": 2}
  }
 }
