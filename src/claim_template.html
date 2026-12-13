@@ -59,7 +59,7 @@ function login(msg){
 function desk(result){
   var h = '<header><h1>Gift desk</h1><button class="ghost" id="out">Sign out</button></header>';
   if (result) h += '<div class="card" style="padding:0">' + result + '</div>';
-  h += '<div class="stats" style="margin:14px 16px 0"><div><b id="si">–</b><span>Codes issued</span></div><div><b id="sc">–</b><span>Gifts given</span></div></div>';
+  h += '<div class="stats" style="margin:14px 16px 0"><div><b id="si">–</b><span>Winning codes</span></div><div><b id="sc">–</b><span>Gifts given</span></div></div>';
   h += '<form class="card" id="cf"><label for="c"><b>Gift code</b></label><input id="c" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC234"><button type="submit">Check and give gift</button>' +
     '<p class="hint">Fastest: scan the attendee\'s QR with this phone\'s camera. The code is checked automatically. Or type the 6-character code.</p></form>';
   app.innerHTML = h;

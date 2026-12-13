@@ -1,11 +1,14 @@
 {
  "title": "MCARE 2026 Feedback",
- "intro": "Thank you for joining MCARE 2026. Your feedback helps us plan the next MCARE. The survey takes about 8 minutes and is anonymous. When you finish, you will get a QR code to collect a thank-you gift at the registration desk.",
+ "intro": "Thank you for joining MCARE 2026. Your feedback helps us plan the next MCARE. The survey takes about 8 minutes and is anonymous. 20 thank-you gifts go to respondents chosen at random among the first 100. If you are chosen, you will see a QR code to collect your gift at the registration desk.",
  "endpoint": "https://mcare2026-survey.ecs-thailand-election.workers.dev",
- "showInAppFrom": "2026-12-16",
+ "showInAppFrom": "2026-12-14",
  "gift": {
-  "title": "Your gift code",
-  "text": "Show this QR code at the registration desk to collect your thank-you gift (one per person, while stocks last).",
+  "title": "You won a thank-you gift",
+  "text": "You are one of 20 respondents chosen at random. Show this QR code at the registration desk to collect your gift.",
+  "noWin": "Thank-you gifts go to 20 respondents chosen at random among the first 100. Your response was not chosen this time. Thank you for your feedback.",
+  "total": 20,
+  "pool": 100,
   "claimPage": "https://soorathep.github.io/mcare2026/claim.html"
  },
  "basedOn": "MCARE 2024 survey (questions kept comparable), plus MCARE 2026 items",

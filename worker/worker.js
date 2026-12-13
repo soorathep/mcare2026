@@ -14,7 +14,7 @@
 //           POST /my-roster       a student's own shifts {email, pin} (pin = last 4 digits of the phone in the staff form; public)
 //           POST /my-answer       a student's answer for one shift {email, pin, slot, answer: "yes" | "no", note} (public)
 //           Tables roster_doc and roster_ans are created on first use.
-// Gifts:    /submit returns a gift code (not linked to the answers, so the survey stays anonymous)
+// Gifts:    /submit returns a gift code to GIFTS.total respondents drawn at random among the first GIFTS.pool (not linked to the answers, so the survey stays anonymous)
 //           POST /claim           mark a gift code as collected (X-Desk-Token: <DESK_TOKEN>)
 //           GET  /claim-stats     codes issued and collected (X-Desk-Token)
 // Criteria live in data/judging.json; the Worker accepts any criterion id, so criteria can change without editing this file.
@@ -27,6 +27,7 @@ const ALLOWED_ORIGINS = [
 // BEGIN QUESTIONS (generated from data/survey.json by tools/build.py; do not edit by hand)
 const QUESTIONS = {"inst": {"type": "choice", "options": ["University", "Research institute", "Industry", "Other"], "required": true}, "position": {"type": "choice", "options": ["Principal investigator (professor, PI)", "Full-time researcher (postdoc, research staff)", "Student", "Other"], "required": true}, "region": {"type": "choice", "options": ["Thailand", "South Korea", "Asia (other)", "Europe", "Americas", "Africa", "Oceania"], "required": true}, "times": {"type": "choice", "options": ["Once", "Twice", "Three times or more"], "required": true}, "roles": {"type": "multi", "options": ["Organizing committee", "Symposium organizer", "Oral presenter", "Poster presenter", "Other participant"]}, "fields": {"type": "multi", "options": ["Materials science", "Nanotechnology", "Energy", "Electrochemistry", "Chemical engineering", "Process engineering", "Environmental engineering", "Biotechnology", "Chemistry", "Physics", "Catalysis", "Other"], "max": 2}, "overall": {"type": "rating", "required": true, "na": false}, "location": {"type": "rating"}, "venue": {"type": "rating"}, "nextloc": {"type": "choice", "options": ["Jeju, South Korea", "Busan, South Korea", "Seoul, South Korea", "Bangkok, Thailand", "Shanghai, China", "Hawaii, USA", "Seattle, USA", "Paris, France", "London, UK", "Other"]}, "duration": {"type": "choice", "options": ["Too short (6 days or more)", "Appropriate", "Too long (3 to 4 days)"]}, "fee": {"type": "choice", "options": ["Very reasonable", "Reasonable", "Neutral", "Expensive", "Very expensive"]}, "month": {"type": "choice", "options": ["January to February", "March to April", "May to June", "July to August", "September to October", "November to December"]}, "sessions": {"type": "rating"}, "plenary": {"type": "rating"}, "posters": {"type": "rating"}, "diversity": {"type": "rating"}, "topics": {"type": "text"}, "registration": {"type": "rating"}, "onsite": {"type": "rating"}, "timekeeping": {"type": "rating"}, "information": {"type": "rating"}, "rooms": {"type": "rating"}, "meals": {"type": "rating"}, "banquet": {"type": "rating"}, "best": {"type": "text"}, "worst": {"type": "text"}, "journals": {"type": "rating"}, "jfactor": {"type": "choice", "options": ["Diversity of fields", "Journal metrics (impact factor, JCR)", "History and reputation in the field", "High chance of publication for participants", "Short review process", "Other"]}, "jsuggest": {"type": "text"}, "factors": {"type": "multi", "options": ["Topics", "Location", "Registration fee", "Networking opportunities", "Quality of special issues", "Speakers", "Conference size", "Other"], "max": 2}, "strengths": {"type": "multi", "options": ["Topics", "Location", "Registration fee", "Networking opportunities", "Quality of special issues", "Speakers", "Conference size", "Other"], "max": 2}, "weaknesses": {"type": "multi", "options": ["Topics", "Location", "Registration fee", "Networking opportunities", "Quality of special issues", "Speakers", "Conference size", "Other"], "max": 2}, "nextmcare": {"type": "rating", "required": true, "na": false}, "improve": {"type": "text"}};
 const ORGANIZER = {"org_last": {"type": "short"}, "org_first": {"type": "short"}, "org_affil": {"type": "short"}, "org_position": {"type": "short"}, "org_email": {"type": "short"}, "org_topic": {"type": "text"}};
+const GIFTS = {"total": 20, "pool": 100};
 // END QUESTIONS
 const MAX_TEXT = 2000;
 
@@ -136,12 +137,21 @@ export default {
       const now = new Date().toISOString();
       await env.DB.prepare("INSERT INTO responses (created_at, answers) VALUES (?, ?)").bind(now, JSON.stringify(clean)).run();
       if (org) await env.DB.prepare("INSERT INTO organizers (created_at, data) VALUES (?, ?)").bind(now.slice(0, 10), JSON.stringify(org)).run();
+      // Gifts: GIFTS.total winners drawn at random among the first GIFTS.pool responses.
+      // Each new response wins with probability (gifts left) / (places left), so exactly GIFTS.total of the first GIFTS.pool win.
+      let win = !(GIFTS && GIFTS.total);
+      if (!win) {
+        const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM responses").first()).n;
+        const w = (await env.DB.prepare("SELECT COUNT(*) AS w FROM claims").first()).w;
+        const left = GIFTS.total - w, places = GIFTS.pool - n + 1;
+        win = n <= GIFTS.pool && left > 0 && Math.random() * places < left;
+      }
       let code = null;
-      for (let i = 0; i < 5 && !code; i++) {
+      for (let i = 0; i < 5 && win && !code; i++) {
         const c = giftCode();
         try { await env.DB.prepare("INSERT INTO claims (code, created_at) VALUES (?, ?)").bind(c, now).run(); code = c; } catch (e) { /* rare collision: try again */ }
       }
-      return json({ ok: true, code }, 200, origin);
+      return json({ ok: true, code, win }, 200, origin);
     }
 
     if (url.pathname === "/results" && request.method === "GET") {

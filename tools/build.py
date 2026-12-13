@@ -78,7 +78,8 @@ def sync_worker_questions(sv):
             (org if sec.get("separate") else main)[q["id"]] = d
     block = ("// BEGIN QUESTIONS (generated from data/survey.json by tools/build.py; do not edit by hand)\n"
              f"const QUESTIONS = {json.dumps(main, ensure_ascii=False)};\n"
-             f"const ORGANIZER = {json.dumps(org, ensure_ascii=False)};\n// END QUESTIONS\n")
+             f"const ORGANIZER = {json.dumps(org, ensure_ascii=False)};\n"
+             f"const GIFTS = {json.dumps({k: sv.get('gift', {}).get(k) for k in ('total', 'pool')})};\n// END QUESTIONS\n")
     w = open(path, encoding="utf-8").read()
     import re
     w2 = re.sub(r"// BEGIN QUESTIONS.*?// END QUESTIONS\n", lambda m: block, w, flags=re.S)
