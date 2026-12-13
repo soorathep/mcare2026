@@ -39,6 +39,13 @@ button.yes.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .what{margin-top:8px;font-size:17px;font-weight:600;color:var(--teal)}
 .where{font-size:14px;color:var(--graphite)}
 .duty{font-size:14px;margin-top:6px}
+ul.dl2{margin:6px 0 0;padding-left:20px;font-size:14px}
+ul.dl2 li{margin-bottom:6px}
+li .en{display:block;font-size:12.5px;color:var(--slate);line-height:1.4}
+details.more summary{font-size:13px;color:var(--teal);font-weight:600;cursor:pointer;margin-top:4px}
+details.common summary{font-weight:700;font-size:15px;cursor:pointer}
+details.common ul{margin:8px 0 0;padding-left:20px;font-size:14px}
+details.common li{margin-bottom:6px}
 .with{font-size:14px;margin-top:6px;color:var(--graphite)}
 .btns{display:flex;gap:8px;margin-top:12px}
 .btns button{flex:1}
@@ -90,7 +97,7 @@ function go(me){
 }
 function slotIdx(id){ for (var i = 0; i < C.slots.length; i++) if (C.slots[i].id === id) return i; return 99; }
 function draw(){
-  var h = HEAD + pvBar() + '<div class="box"><div class="hello">สวัสดี ' + esc(DATA.name) + '</div>';
+  var h = HEAD + pvBar() + '<div class="box"><div class="hello">สวัสดี / Hello ' + esc(DATA.name) + '</div>';
   if (!DATA.published) {
     app.innerHTML = h + '<div class="hint" style="margin-top:6px">ยังไม่ได้ประกาศตารางงาน จะแจ้งในกลุ่ม LINE เมื่อพร้อม / The roster has not been published yet. We will tell you in the LINE group.</div>' + out() + '</div>';
     bindOut(); return;
@@ -99,19 +106,20 @@ function draw(){
   var S = (DATA.shifts || []).slice().sort(function(a, b){ return slotIdx(a.slot) - slotIdx(b.slot); });
   var open = S.filter(function(s){ return !A[s.slot]; }).length;
   h += '<div class="hint" style="margin-top:4px">คุณได้รับงาน ' + S.length + ' ช่วง กรุณากดยืนยันทุกช่วง / You have ' + S.length + ' shifts. Please answer each one.</div>';
-  if (open) h += '<div class="dl">ยังไม่ได้ตอบ ' + open + ' ช่วง · ตอบภายใน ' + esc(C.deadlineLabel) + '</div>';
+  if (open) h += '<div class="dl">ยังไม่ได้ตอบ ' + open + ' ช่วง · ตอบภายใน ' + esc(C.deadlineLabel) + '<br>' + open + ' not answered yet · please answer by ' + esc(C.deadlineLabelEn || C.deadlineLabel) + '</div>';
   h += out() + '</div>';
+  if (C.common && C.common.length) h += '<details class="box common" open><summary>กติกาทุกตำแหน่ง / For everyone</summary><ul>' + C.common.map(function(x){ return Array.isArray(x) ? '<li>' + lk(x[0]) + '<span class="en">' + lk(x[1]) + '</span></li>' : '<li>' + lk(x) + '</li>'; }).join('') + '</ul></details>';
   if (!S.length) h += '<div class="box hint">ยังไม่มีงานที่ได้รับ / No shifts assigned to you yet.</div>';
   S.forEach(function(s){
     var sl = C.slots[slotIdx(s.slot)] || {label: s.slot}, st = ST[s.station] || {label: s.station}, a = A[s.slot];
     var cls = (a ? ' ' + a.answer : '') + (st.reserve ? ' res' : '');
     h += '<div class="shift' + cls + '"><div class="when">' + esc(sl.label) + '</div><div class="time">' + esc(sl.time || '') + '</div>' +
       '<div class="what">' + esc(st.label) + '</div><div class="where">ที่ / Where: ' + esc(st.reserve ? C.center : (st.where || '')) + '</div>' +
-      (st.duty ? '<div class="duty">' + esc(st.duty) + '</div>' : '') +
+      duties(st.duties || (st.duty ? [st.duty] : [])) +
       (s.partners && s.partners.length ? '<div class="with">ทำงานกับ / With: ' + esc(s.partners.join(', ')) + '</div>' : '') +
       photo(s.station) +
       '<div class="btns"><button class="yes' + (a && a.answer === 'yes' ? ' on' : '') + '" data-s="' + esc(s.slot) + '" data-a="yes">มาได้ / Yes</button><button class="no' + (a && a.answer === 'no' ? ' on' : '') + '" data-s="' + esc(s.slot) + '" data-a="no">มาไม่ได้ / No</button></div>' +
-      (a ? '<div class="state ' + a.answer + '">' + (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้' : 'แจ้งแล้วว่ามาไม่ได้' + (a.note ? ': ' + esc(a.note) : '')) + '</div>' : '') + '</div>';
+      (a ? '<div class="state ' + a.answer + '">' + (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้ / You said yes' : 'แจ้งแล้วว่ามาไม่ได้ / You said no' + (a.note ? ': ' + esc(a.note) : '')) + '</div>' : '') + '</div>';
   });
   h += '<div class="box hint">ถ้าจำเป็นต้องเปลี่ยนหลังจากยืนยันแล้ว ให้กดตอบใหม่ และแจ้งหัวหน้านิสิตใน LINE ด้วย / If your plans change after you answer, change your answer here and tell the student leader on LINE.</div>';
   app.innerHTML = h; bindOut();
@@ -149,6 +157,15 @@ function pick(email){
   PVI.email = email;
   DATA = {published: true, name: p.nick || p.name, shifts: shifts, answers: PVI.ans.filter(function(a){ return a.email === email; })};
   draw(); window.scrollTo(0, 0);
+}
+function lk(x){ return esc(x).replace(/https?:\/\/[^\s<]+/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }); }
+// Show the first two duties; the rest open with a tap so long room duties do not swamp the card.
+function duties(L){
+  if (!L || !L.length) return '';
+  var li = function(x){ return Array.isArray(x) ? '<li>' + lk(x[0]) + '<span class="en">' + lk(x[1]) + '</span></li>' : '<li>' + lk(x) + '</li>'; };
+  var h = '<ul class="dl2">' + L.slice(0, 2).map(li).join('') + '</ul>';
+  if (L.length > 2) h += '<details class="more"><summary>ดูหน้าที่ทั้งหมด (' + L.length + ' ข้อ) / All duties</summary><ul class="dl2">' + L.slice(2).map(li).join('') + '</ul></details>';
+  return h;
 }
 function photo(st){
   var L = C.photoLinks || {}, u = L[st] || L.other;

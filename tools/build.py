@@ -126,8 +126,8 @@ def build_roster():
     ro = json.load(open(path, encoding="utf-8"))
     st = json.load(open(p("data", "staff.json"), encoding="utf-8"))
     prog = json.load(open(p("data", "program.json"), encoding="utf-8"))
-    floor = lambda f: "ชั้น " + f.split()[-1] if f else ""
-    rooms = [{"id": "r_" + r["id"], "label": r["name"], "where": floor(r.get("floor", "")), "room": True, "role": "room", "duty": ro.get("roomDuty", "")} for r in prog["rooms"]]
+    floor = lambda f: "ชั้น %s / Level %s" % (f.split()[-1], f.split()[-1]) if f else ""
+    rooms = [{"id": "r_" + r["id"], "label": r["name"], "where": floor(r.get("floor", "")), "room": True, "role": "room", "duties": ro.get("roomDuties", [])} for r in prog["rooms"]]
     stations = rooms + ro["stations"]
     ids = [s["id"] for s in stations]
     if len(ids) != len(set(ids)): sys.exit("roster.json: station ids must be unique")
@@ -144,7 +144,7 @@ def build_roster():
         needs[s["id"]] = {k: n[k] for k in ids if n.get(k)}
     for k in ro.get("needs", {}):
         if k not in slots: sys.exit(f"roster.json: unknown slot {k} in needs")
-    payload = {k: ro[k] for k in ("title", "deadline", "deadlineLabel", "center", "excludeNames", "slots", "photoLinks", "photoNote") if k in ro}
+    payload = {k: ro[k] for k in ("title", "deadline", "deadlineLabel", "deadlineLabelEn", "center", "excludeNames", "slots", "photoLinks", "photoNote", "common") if k in ro}
     payload.update({"endpoint": st["endpoint"], "stations": stations, "needs": needs, "roles": st["roles"]})
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for src, out in (("roster_template.html", "roster.html"), ("crew_template.html", "crew.html")):
