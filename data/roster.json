@@ -3,6 +3,19 @@
  "deadline": "2026-12-13T21:00:00+07:00",
  "deadlineLabel": "อา. 13 ธ.ค. 21:00",
  "center": "Pre-function ชั้น 2 ข้างโต๊ะลงทะเบียน / Pre-function, Level 2, next to the registration desk",
+ "photoNote": "ส่งภาพตอนเย็นผ่าน Wi-Fi โรงแรม ไม่ต้องล็อกอิน เลือกภาพจากมือถือได้ทีละหลายภาพ",
+ "photoLinks": {
+  "r_ab": "https://ln5.sync.com/dl/5f4b480a0#tem3d2ez-y3aujijc-m2u2dup5-c9yrbmdg",
+  "r_c": "https://ln5.sync.com/dl/b9a7ebc10#bmftpbtz-cxxmqdjw-kimen88j-t54w4ixu",
+  "r_yangtze": "https://ln5.sync.com/dl/93bd158e0#gkis6vxr-u23frgv9-fuaqtbfj-942uig3q",
+  "r_amazon": "https://ln5.sync.com/dl/b37b71b50#ymxv7m9y-592kri8g-tudv59mc-jr4t42jq",
+  "r_seine": "https://ln5.sync.com/dl/205269630#kpd43h74-zsyzabvk-24wdm48e-jcbfth32",
+  "r_ganges": "https://ln5.sync.com/dl/1dcc11e50#nx923bau-9bxt4y8u-47m3brwc-7wk9nv5s",
+  "r_mekong": "https://ln5.sync.com/dl/dae2d3e80#hfwh4she-t4jyapjv-fsvm3u37-ve52mu58",
+  "r_nile": "https://ln5.sync.com/dl/7225e3230#ypf6ssui-feghzxjy-9cgi3zs2-kcgx6sgv",
+  "banquet": "https://ln5.sync.com/dl/321897120#5vwng6ks-s22hjjat-q4th3jpp-6ncvcwr7",
+  "other": "https://ln5.sync.com/dl/0a27e2240#4skh7c7t-q96vh88x-htpvtxdk-jqueqnsj"
+ },
  "roomNeed": 3,
  "excludeNames": ["วิภาดา", "Vipada"],
  "slots": [

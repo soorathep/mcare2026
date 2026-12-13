@@ -144,7 +144,7 @@ def build_roster():
         needs[s["id"]] = {k: n[k] for k in ids if n.get(k)}
     for k in ro.get("needs", {}):
         if k not in slots: sys.exit(f"roster.json: unknown slot {k} in needs")
-    payload = {k: ro[k] for k in ("title", "deadline", "deadlineLabel", "center", "excludeNames", "slots") if k in ro}
+    payload = {k: ro[k] for k in ("title", "deadline", "deadlineLabel", "center", "excludeNames", "slots", "photoLinks", "photoNote") if k in ro}
     payload.update({"endpoint": st["endpoint"], "stations": stations, "needs": needs, "roles": st["roles"]})
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     for src, out in (("roster_template.html", "roster.html"), ("crew_template.html", "crew.html")):

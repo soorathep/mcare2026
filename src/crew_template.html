@@ -45,6 +45,8 @@ button.yes.on{background:var(--teal);color:#fff;border-color:var(--teal)}
 .state{font-size:13px;margin-top:8px;font-weight:600}
 .state.yes{color:var(--teal)}
 .state.no{color:var(--rust)}
+a.photo{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;min-height:42px;border-radius:10px;border:1px dashed #A9D3D0;color:var(--teal);font-weight:600;font-size:14px;text-decoration:none;background:#F4FAF9}
+.pnote{font-size:12px;color:var(--slate);margin-top:4px;text-align:center}
 a{color:var(--teal)}
 </style>
 </head>
@@ -105,12 +107,18 @@ function draw(){
       '<div class="what">' + esc(st.label) + '</div><div class="where">ที่ / Where: ' + esc(st.reserve ? C.center : (st.where || '')) + '</div>' +
       (st.duty ? '<div class="duty">' + esc(st.duty) + '</div>' : '') +
       (s.partners && s.partners.length ? '<div class="with">ทำงานกับ / With: ' + esc(s.partners.join(', ')) + '</div>' : '') +
+      photo(s.station) +
       '<div class="btns"><button class="yes' + (a && a.answer === 'yes' ? ' on' : '') + '" data-s="' + esc(s.slot) + '" data-a="yes">มาได้ / Yes</button><button class="no' + (a && a.answer === 'no' ? ' on' : '') + '" data-s="' + esc(s.slot) + '" data-a="no">มาไม่ได้ / No</button></div>' +
       (a ? '<div class="state ' + a.answer + '">' + (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้' : 'แจ้งแล้วว่ามาไม่ได้' + (a.note ? ': ' + esc(a.note) : '')) + '</div>' : '') + '</div>';
   });
   h += '<div class="box hint">ถ้าจำเป็นต้องเปลี่ยนหลังจากยืนยันแล้ว ให้กดตอบใหม่ และแจ้งหัวหน้านิสิตใน LINE ด้วย / If your plans change after you answer, change your answer here and tell the student leader on LINE.</div>';
   app.innerHTML = h; bindOut();
   [].forEach.call(app.querySelectorAll('button[data-a]'), function(b){ b.onclick = function(){ answer(b.getAttribute('data-s'), b.getAttribute('data-a'), b); }; });
+}
+function photo(st){
+  var L = C.photoLinks || {}, u = L[st] || L.other;
+  if (!u) return '';
+  return '<a class="photo" href="' + esc(u) + '" target="_blank" rel="noopener">ส่งภาพ / Send photos</a>' + (C.photoNote ? '<div class="pnote">' + esc(C.photoNote) + '</div>' : '');
 }
 function out(){ return '<div style="margin-top:10px"><button class="ghost" id="out" style="min-height:36px;font-size:13px">ไม่ใช่ฉัน / Not me</button> <button class="ghost" id="rf" style="min-height:36px;font-size:13px">รีเฟรช / Refresh</button></div>'; }
 function bindOut(){ document.getElementById('out').onclick = function(){ wr(null); ME = null; login(''); }; var r = document.getElementById('rf'); if (r) r.onclick = function(){ go(ME); }; }
