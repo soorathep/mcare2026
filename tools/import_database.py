@@ -18,7 +18,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "data", "program.json")
 ABS = os.path.join(ROOT, "data", "abstracts.json")
 NO_ABSTRACT = {"", "abstract not available", "tba"}
-ROOM_IDS = {"Ballroom A+B": "ab", "Ballroom C": "c", "Yangtze": "yangtze", "Amazon": "amazon",
+ROOM_IDS = {"Ballroom A": "ab", "Ballroom B+C": "c", "Ballroom A+B": "ab", "Ballroom C": "c", "Yangtze": "yangtze", "Amazon": "amazon",
             "Seine": "seine", "Ganges": "ganges", "Mekong": "mekong", "Nile": "nile"}
 SESSION_GAP = 20   # minutes; a longer gap in one room starts a new session
 
@@ -82,7 +82,7 @@ def main(path):
                       "country": t["country"], "authors": t["authors"], "authorAffils": t["authorAffils"],
                       "abstractNo": t["abstractNo"], "coauthors": [], "abstract": ""})
         if t["abstract"] or t["keywords"]: abstracts[talks[-1]["id"]] = {"k": t["keywords"], "a": t["abstract"]}
-    # plenaries are in the combined Grand Ballroom A+B+C: show them in Ballroom C as well
+    # plenaries are in the combined Grand Ballroom A+B+C: show them in Ballroom B+C as well
     for s in [s for s in sessions if s["symposium"] is None and s["room"] == "ab"]:
         sessions.append(dict(s, id=s["id"] + "-c", room="c", title="Plenary Lecture (Grand Ballroom A+B+C)"))
     keep = [s for s in prog["sessions"] if s.get("manual")]

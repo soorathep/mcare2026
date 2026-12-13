@@ -9,7 +9,7 @@
     },
     {
      "label": "Level 2",
-     "text": "Ballroom A+B, Ballroom C (together: Grand Ballroom A+B+C), Pre-function area"
+     "text": "Ballroom A, Ballroom B+C (together: Grand Ballroom A+B+C), Pre-function area"
     },
     {
      "label": "Level 30",
@@ -61,7 +61,7 @@
     },
     {
      "label": "Closing ceremony",
-     "text": "Fri 18 Dec, 13:00, Grand Ballroom A+B"
+     "text": "Fri 18 Dec, 13:00, Ballroom A"
     }
    ]
   },

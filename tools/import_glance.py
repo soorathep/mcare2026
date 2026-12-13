@@ -14,7 +14,7 @@ import openpyxl
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OUT = os.path.join(ROOT, "data", "program.json")
-ROOM_IDS = {"Ballroom A+B": "ab", "Ballroom C": "c", "Yangtze": "yangtze", "Amazon": "amazon",
+ROOM_IDS = {"Ballroom A": "ab", "Ballroom B+C": "c", "Ballroom A+B": "ab", "Ballroom C": "c", "Yangtze": "yangtze", "Amazon": "amazon",
             "Seine": "seine", "Ganges": "ganges", "Mekong": "mekong", "Nile": "nile"}
 TYPES = {"PL": "Plenary", "KN": "Keynote", "INV": "Invited", "O": "Oral"}
 CELL = re.compile(r"(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)\s+(Plenary|S\d+)\s*·\s*(\w+)\s*\n(.*?)\n(.*)", re.S)
@@ -77,7 +77,7 @@ def main(path):
         talks.append({"id": f"t{len(talks) + 1}", "session": cur["id"], "start": t["start"], "end": t["end"],
                       "type": t["type"], "title": "", "speaker": t["speaker"], "affil": t["affil"],
                       "coauthors": [], "abstract": ""})
-    # plenaries are held in the combined Grand Ballroom A+B+C: show them in Ballroom C as well
+    # plenaries are held in the combined Grand Ballroom A+B+C: show them in Ballroom B+C as well
     for s in [s for s in sessions if s["symposium"] is None and s["room"] == "ab"]:
         sessions.append(dict(s, id=s["id"] + "-c", room="c", title="Plenary Lecture (Grand Ballroom A+B+C)"))
     for sp in specials:
