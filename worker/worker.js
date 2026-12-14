@@ -13,6 +13,7 @@
 //           POST /roster          save the roster document {assign, exclude, published} (same auth)
 //           POST /my-roster       a student's own shifts {email, pin} (pin = last 4 digits of the phone in the staff form; public)
 //           POST /my-answer       a student's answer for one shift {email, pin, slot, answer: "yes" | "no", note} (public)
+//           GET  /board           the published roster with nicknames only, no emails or phone numbers (public)
 //           Tables roster_doc and roster_ans are created on first use.
 // Gifts:    /submit returns a gift code to GIFTS.total respondents drawn at random among the first GIFTS.pool (not linked to the answers, so the survey stays anonymous)
 //           POST /claim           mark a gift code as collected (X-Desk-Token: <DESK_TOKEN>)
@@ -275,12 +276,28 @@ export default {
       else await env.DB.prepare("UPDATE staff SET data = json_set(data, '$.shirt_got', ?, '$.shirt_at', ?) WHERE email = ?").bind(size, at, email).run();
       return json({ ok: true, email, shirt_got: size, shirt_at: at }, 200, origin);
     }
-    if (["/roster", "/my-roster", "/my-answer"].includes(url.pathname)) {
+    if (["/roster", "/my-roster", "/my-answer", "/board"].includes(url.pathname)) {
       await env.DB.batch([
         env.DB.prepare("CREATE TABLE IF NOT EXISTS roster_doc (id INTEGER PRIMARY KEY, data TEXT NOT NULL, updated_at TEXT NOT NULL, published_at TEXT)"),
         env.DB.prepare("CREATE TABLE IF NOT EXISTS roster_ans (email TEXT NOT NULL, slot TEXT NOT NULL, answer TEXT NOT NULL, note TEXT, at TEXT NOT NULL, PRIMARY KEY (email, slot))"),
       ]);
       const doc = async () => { const r = await env.DB.prepare("SELECT data, updated_at, published_at FROM roster_doc WHERE id = 1").first(); return r ? { ...JSON.parse(r.data), updated_at: r.updated_at, published_at: r.published_at } : null; };
+      if (url.pathname === "/board" && request.method === "GET") {
+        // Public view of the published roster: nicknames and answers only, keyed by a number instead of the email.
+        const d = await doc();
+        if (!d || !d.published) return json({ ok: true, published: false }, 200, origin);
+        const { results: all } = await env.DB.prepare("SELECT email, data FROM staff ORDER BY created_at").all();
+        const id = {}, people = [];
+        all.forEach((r, i) => { let x = {}; try { x = JSON.parse(r.data); } catch {} id[r.email] = i; people.push(x.nick || String(x.name || "").split(" ")[0] || "?"); });
+        const assign = {};
+        for (const [slot, st] of Object.entries(d.assign || {})) {
+          assign[slot] = {};
+          for (const [k, l] of Object.entries(st || {})) assign[slot][k] = (Array.isArray(l) ? l : []).filter(e => e in id).map(e => id[e]);
+        }
+        const { results: ans } = await env.DB.prepare("SELECT email, slot, answer FROM roster_ans").all();
+        const answers = ans.filter(a => a.email in id).map(a => ({ p: id[a.email], slot: a.slot, answer: a.answer }));
+        return json({ ok: true, published: true, people, assign, answers, updated_at: d.published_at || d.updated_at }, 200, origin);
+      }
       if (url.pathname === "/roster") {
         const auth = request.headers.get("Authorization") || "";
         const okAdmin = env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;

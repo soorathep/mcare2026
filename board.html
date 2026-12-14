@@ -72,7 +72,7 @@ header button{background:transparent;color:#fff;border:1px solid #66727C}
 var C = JSON.parse(document.getElementById('data').textContent);
 var API = C.endpoint.replace(/\/$/, ''), TK = 'mcare2026-admin';
 var app = document.getElementById('app'), sheet = document.getElementById('sheet'), box = document.getElementById('box');
-var TOKEN = '', BY = {}, DOC = null, ANS = {}, DAY = null, Q = '';
+var TOKEN = '', BY = {}, DOC = null, ANS = {}, DAY = null, Q = '', PUB = false, TIMER = null;
 var ST = {}; C.stations.forEach(function(s){ ST[s.id] = s; });
 var DAYS = []; C.slots.forEach(function(s){ var d = s.id.split('_')[0]; if (DAYS.indexOf(d) < 0) DAYS.push(d); });
 var HALF = {am: ['07:30', '12:30'], pm: ['12:30', '18:30'], ev: ['17:30', '21:30']};
@@ -96,9 +96,20 @@ function api(path){
   return fetch(API + path, {headers: {Authorization: 'Bearer ' + TOKEN}}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
 }
 function start(t){
-  TOKEN = t; app.innerHTML = '<div class="msg">กำลังโหลด / Loading...</div>';
-  load().then(function(){ wr(TK, t); frame(); draw(); setInterval(function(){ if (!document.hidden && sheet.style.display !== 'flex') load().then(draw).catch(function(){}); }, 60000); })
-    .catch(function(e){ if (e.status === 401) { wr(TK, null); login('รหัสไม่ถูกต้อง / Wrong token'); } else login('โหลดไม่สำเร็จ / Could not load: ' + e.message); });
+  TOKEN = t || ''; PUB = !TOKEN; app.innerHTML = '<div class="msg">กำลังโหลด / Loading...</div>';
+  (PUB ? loadPublic() : load()).then(function(){ if (TOKEN) wr(TK, TOKEN); frame(); draw(); clearInterval(TIMER); TIMER = setInterval(function(){ if (!document.hidden && sheet.style.display !== 'flex') (PUB ? loadPublic() : load()).then(draw).catch(function(){}); }, 60000); })
+    .catch(function(e){ if (e.status === 401 && TOKEN) { wr(TK, null); start(''); } else app.innerHTML = '<div class="msg">โหลดไม่สำเร็จ / Could not load: ' + esc(e.message) + '</div>'; });
+}
+// Read-only view for everyone: nicknames and answers, no contact details.
+function loadPublic(){
+  return fetch(API + '/board').then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); }).then(function(j){
+    BY = {}; ANS = {};
+    if (!j.published) { DOC = {assign: {}, published: false}; return; }
+    j.people.forEach(function(n, i){ BY['p' + i] = {nick: n, name: n}; });
+    var A = {}; Object.keys(j.assign || {}).forEach(function(s){ A[s] = {}; Object.keys(j.assign[s]).forEach(function(k){ A[s][k] = j.assign[s][k].map(function(i){ return 'p' + i; }); }); });
+    DOC = {assign: A, published: true};
+    (j.answers || []).forEach(function(a){ (ANS['p' + a.p] = ANS['p' + a.p] || {})[a.slot] = a; });
+  });
 }
 function load(){
   return Promise.all([api('/staff-list'), api('/roster')]).then(function(x){
@@ -107,13 +118,14 @@ function load(){
     ANS = {}; (x[1].answers || []).forEach(function(a){ (ANS[a.email] = ANS[a.email] || {})[a.slot] = a; });
   });
 }
-function nm(p){ return p ? (p.nick ? p.nick + ' (' + p.name + ')' : p.name) : '?'; }
+function nm(p){ return p ? (p.nick && p.name && p.name !== p.nick ? p.nick + ' (' + p.name + ')' : (p.nick || p.name)) : '?'; }
 function frame(){
   DAY = DAY || today() || DAYS[0];
-  app.innerHTML = '<header><div><h1>นิสิตอยู่ตรงไหน / Staff board</h1><div class="sub" id="sub"></div></div><span style="display:flex;gap:6px"><a href="roster.html" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">แก้ตาราง / Edit roster</a><button id="rf">รีเฟรช</button></span></header>' +
+  app.innerHTML = '<header><div><h1>นิสิตอยู่ตรงไหน / Staff board</h1><div class="sub" id="sub"></div></div><span style="display:flex;gap:6px">' + (PUB ? '<button id="org">ผู้จัด / Organizer</button>' : '<a href="roster.html" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">แก้ตาราง / Edit roster</a>') + '<button id="rf">รีเฟรช</button></span></header>' +
     '<div class="top"><div class="days" id="days"></div><input id="q" type="search" placeholder="ค้นชื่อนิสิต เพื่อดูว่าอยู่จุดไหนบ้าง / Find a student" autocomplete="off"></div>' +
-    '<div id="note"></div><div id="find"></div><div class="legend"><span class="nm yes">ยืนยันแล้ว</span><span class="nm">ยังไม่ตอบ</span><span class="nm no">มาไม่ได้</span><span>แตะชื่อเพื่อโทรหรือดู LINE</span></div><div class="cols" id="cols"></div>';
-  document.getElementById('rf').onclick = function(){ load().then(draw); };
+    '<div id="note"></div><div id="find"></div><div class="legend"><span class="nm yes">ยืนยันแล้ว</span><span class="nm">ยังไม่ตอบ</span><span class="nm no">มาไม่ได้</span>' + (PUB ? '' : '<span>แตะชื่อเพื่อโทรหรือดู LINE</span>') + '</div><div class="cols" id="cols"></div>';
+  document.getElementById('rf').onclick = function(){ (PUB ? loadPublic() : load()).then(draw); };
+  var og = document.getElementById('org'); if (og) og.onclick = function(){ login(''); };
   document.getElementById('q').oninput = function(){ Q = this.value.trim().toLowerCase(); draw(); };
 }
 function draw(){
@@ -139,7 +151,8 @@ function draw(){
           (l.length ? l.map(function(e){ var a = ans(e, s.id), p = BY[e]; return '<button class="nm' + (a ? ' ' + a.answer : '') + (Q && hits.indexOf(e) >= 0 ? ' hit' : '') + '" data-e="' + esc(e) + '" data-s="' + s.id + '">' + esc(p ? (p.nick || p.name) : '?') + '</button>'; }).join('') : '<span class="w">ยังไม่มีคน / No one yet</span>') + '</div></div>';
       }).join('') + '</div>';
   }).join('');
-  [].forEach.call(document.querySelectorAll('.nm[data-e]'), function(b){ b.onclick = function(){ card(b.getAttribute('data-e'), b.getAttribute('data-s')); }; });
+  if (!PUB) [].forEach.call(document.querySelectorAll('.nm[data-e]'), function(b){ b.onclick = function(){ card(b.getAttribute('data-e'), b.getAttribute('data-s')); }; });
+  else [].forEach.call(document.querySelectorAll('.nm[data-e]'), function(b){ b.style.cursor = 'default'; });
 }
 function where(e, slot){ var m = (DOC.assign || {})[slot] || {}; for (var k in m) if ((m[k] || []).indexOf(e) >= 0) return k; return null; }
 function ans(e, slot){ return (ANS[e] && ANS[e][slot]) || null; }
@@ -153,7 +166,7 @@ function card(e, slot){
 }
 function close(){ sheet.style.display = 'none'; }
 sheet.onclick = function(e){ if (e.target === sheet) close(); };
-var t0 = rd(TK); if (t0) start(t0); else login('');
+start(rd(TK) || '');
 })();
 </script>
 </body>
