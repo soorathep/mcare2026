@@ -123,7 +123,7 @@ function frame(){
   DAY = DAY || today() || DAYS[0];
   app.innerHTML = '<header><div><h1>นิสิตอยู่ตรงไหน / Staff board</h1><div class="sub" id="sub"></div></div><span style="display:flex;gap:6px">' + (PUB ? '<button id="org">ผู้จัด / Organizer</button>' : '<a href="roster.html" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">แก้ตาราง / Edit roster</a>') + '<button id="rf">รีเฟรช</button></span></header>' +
     '<div class="top"><div class="days" id="days"></div><input id="q" type="search" placeholder="ค้นชื่อนิสิต เพื่อดูว่าอยู่จุดไหนบ้าง / Find a student" autocomplete="off"></div>' +
-    '<div id="note"></div><div id="find"></div><div class="legend"><span class="nm yes">ยืนยันแล้ว</span><span class="nm">ยังไม่ตอบ</span><span class="nm no">มาไม่ได้</span>' + (PUB ? '' : '<span>แตะชื่อเพื่อโทรหรือดู LINE</span>') + '</div><div class="cols" id="cols"></div>';
+    '<div id="note"></div><div id="find"></div><div class="legend"><span class="nm yes">ยืนยันแล้ว</span><span class="nm">ยังไม่ตอบ</span><span class="nm no">มาไม่ได้</span>' + (PUB ? '' : '<span>แตะชื่อเพื่อดู LINE</span>') + '</div><div class="cols" id="cols"></div>';
   document.getElementById('rf').onclick = function(){ (PUB ? loadPublic() : load()).then(draw); };
   var og = document.getElementById('org'); if (og) og.onclick = function(){ login(''); };
   document.getElementById('q').oninput = function(){ Q = this.value.trim().toLowerCase(); draw(); };
@@ -157,10 +157,10 @@ function draw(){
 function where(e, slot){ var m = (DOC.assign || {})[slot] || {}; for (var k in m) if ((m[k] || []).indexOf(e) >= 0) return k; return null; }
 function ans(e, slot){ return (ANS[e] && ANS[e][slot]) || null; }
 function card(e, slot){
-  var p = BY[e] || {}, a = ans(e, slot), w = where(e, slot), tel = String(p.phone || '').replace(/[^\d+]/g, '');
+  var p = BY[e] || {}, a = ans(e, slot), w = where(e, slot);
   box.innerHTML = '<h3>' + esc(nm(p)) + '</h3><div class="hint">' + esc(short((C.slots.filter(function(x){ return x.id === slot; })[0] || {}).label || slot)) + ' · ' + esc(short(ST[w] ? ST[w].label : '')) + '<br>' +
-    (a ? (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้' : 'แจ้งว่ามาไม่ได้' + (a.note ? ': ' + esc(a.note) : '')) : 'ยังไม่ตอบ') + '<br>' + esc(p.phone || '') + (p.line ? ' · LINE ' + esc(p.line) : '') + '</div>' +
-    '<div class="row">' + (tel ? '<a class="call" href="tel:' + esc(tel) + '">โทร / Call</a>' : '') + (p.line ? '<a class="line" href="https://line.me/ti/p/~' + encodeURIComponent(p.line) + '" target="_blank" rel="noopener">LINE</a>' : '') + '</div>' +
+    (a ? (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้' : 'แจ้งว่ามาไม่ได้' + (a.note ? ': ' + esc(a.note) : '')) : 'ยังไม่ตอบ') + (p.line ? '<br>LINE ' + esc(p.line) : '') + '</div>' +
+    '<div class="row">' + (p.line ? '<a class="line" href="https://line.me/ti/p/~' + encodeURIComponent(p.line) + '" target="_blank" rel="noopener">LINE</a>' : '') + '</div>' +
     '<button class="x" id="cx">ปิด / Close</button>';
   sheet.style.display = 'flex'; document.getElementById('cx').onclick = close;
 }
