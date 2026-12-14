@@ -2593,6 +2593,7 @@ function viewNow(){
     return shell(h + (st === 'after' && D.meta.surveyFrom ? surveyCard() : '') + '<div class="stack" style="padding-top:16px"><div class="card"><div style="font-size:15px">' + esc(msg) + '</div><a class="link" href="' + href({view:'schedule'}) + '">Browse the full program</a></div></div>', 'now');
   }
   if (D.meta.surveyFrom && now.day >= D.meta.surveyFrom) h += surveyCard();
+  if (D.lost) h += '<div class="stack" style="padding-top:10px"><a class="card" href="' + href({view:'info'}) + '#lost" style="padding:12px 16px"><div class="row"><span class="rname" style="font-size:16px">Lost and found · ของหาย</span><span class="grow"></span><span class="link" style="font-size:14px">See items</span></div></a></div>';
   (D.announcements || []).forEach(function(a){
     if (a.day === now.day && mm(a.start) <= now.min && now.min < mm(a.end)) h += '<div class="notice">' + IC.mega + '<span>' + esc(a.text) + '</span></div>';
   });
@@ -2654,7 +2655,6 @@ function viewNow(){
     ev.forEach(function(e){ h += '<div class="card"><div class="row"><span class="rname">' + esc(e.title) + '</span><span class="grow"></span><span class="chip soon">' + e.start + '</span></div><div class="meta">' + esc(e.place) + '</div></div>'; });
     h += '</div>';
   }
-  if (D.lost) h += '<div class="stack" style="padding-top:16px"><a class="card" href="' + href({view:'info'}) + '#lost"><span class="rname">Lost and found · ของหาย</span><span style="font-size:14px">See what has been found so far. To claim an item, ask at the cloakroom, Level 2.</span></a></div>';
   return shell(h, 'now');
 }
 
