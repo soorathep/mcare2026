@@ -164,12 +164,16 @@
    "where": "ชั้น 2 / Level 2",
    "duties": [
     [
-     "รับฝากกระเป๋า ติดป้ายหมายเลข แล้วให้บัตรรับคืนกับเจ้าของ",
-     "Take bags, attach a number tag, and give the owner a claim ticket."
+     "เปิดหน้าจุดฝากของโดยสแกน QR ที่โต๊ะ แล้วเข้าระบบด้วยรหัสของจุดฝากของ",
+     "Scan the QR at the desk to open the cloakroom page, then sign in with the cloakroom password."
     ],
     [
-     "คืนของเมื่อเจ้าของนำบัตรมาแสดงเท่านั้น",
-     "Return items only when the owner shows the ticket."
+     "รับฝาก: ถ่ายรูปป้ายชื่อแขก ห้อยป้ายเลขที่กระเป๋า พิมพ์เลขป้าย แล้วให้แขกถ่ายรูป QR บนจอ",
+     "Check-in: photograph the guest's badge, hang a number tag on the bag, type the tag number, and let the guest photograph the QR on screen."
+    ],
+    [
+     "รับคืน: สแกน QR ในรูปของแขก ดูว่ารูปป้ายชื่อตรงกับแขก แล้วกด \"คืนแล้ว\" เก็บป้ายเลขไว้ใช้ใหม่",
+     "Return: scan the QR in the guest's photo, check that the badge photo matches the guest, press \"Returned\", and keep the tag for reuse."
     ],
     [
      "ไม่รับฝากของมีค่า เช่น เงินสด โน้ตบุ๊ก หรือหนังสือเดินทาง",
@@ -180,8 +184,8 @@
      "Look after the first aid kit. In an emergency, tell the hotel and Fatee right away."
     ],
     [
-     "จดบันทึกของหายและของที่เก็บได้",
-     "Keep a log of lost and found items."
+     "บันทึกของหายและของที่เก็บได้ในแท็บ \"ของหาย\"",
+     "Log lost and found items in the \"Lost & found\" tab."
     ],
     [
      "วันศุกร์จะมีคนฝากกระเป๋าเดินทางมาก",
