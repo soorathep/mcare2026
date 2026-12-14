@@ -232,7 +232,7 @@ function draw(){
     Object.keys(DOC.assign[s.id]).forEach(function(k){ DOC.assign[s.id][k].forEach(function(e){ filled++; var a = ans(e, s.id); if (!a) pend++; else if (a.answer === 'yes') y++; else n++; }); });
   });
   var h = '<header><div><h1>จัดคน / Staff roster</h1><div class="sub">' + P.length + ' คนลงทะเบียน · ตอบภายใน ' + esc(C.deadlineLabel) + '</div></div>' +
-    '<span style="display:flex;gap:6px;flex-wrap:wrap"><a href="crew.html?preview" target="_blank" rel="noopener" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">ดูตัวอย่างหน้านิสิต / Student view</a><button class="ghost" id="rf">รีเฟรช</button><button class="ghost" id="out">ออก</button></span></header>';
+    '<span style="display:flex;gap:6px;flex-wrap:wrap"><a href="board.html" target="_blank" rel="noopener" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">สรุปจุดประจำ / Board</a><a href="crew.html?preview" target="_blank" rel="noopener" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">ดูตัวอย่างหน้านิสิต / Student view</a><button class="ghost" id="rf">รีเฟรช</button><button class="ghost" id="out">ออก</button></span></header>';
   if (MODE === 'local') h += '<div class="note">ทดลองจัดได้เลย ร่างจะเก็บไว้ในเครื่องนี้ ส่วนการประกาศให้นิสิตเห็นและการรับคำตอบจะใช้ได้หลังอัปเดต worker ใน Cloudflare / Draft is kept on this device until the Worker is updated.</div>';
   h += '<div class="tools"><button id="au">จัดอัตโนมัติ (เติมช่องว่าง) / Auto-fill</button><button class="warn" id="clr">ล้างตาราง / Clear</button>' +
     '<button id="sv"' + (DIRTY ? '' : ' class="ghost"') + '>' + (DOC.published ? 'บันทึก (นิสิตเห็นทันที) / Save' : 'บันทึกร่าง / Save draft') + '</button>' +

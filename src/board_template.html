@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MCARE 2026 นิสิตอยู่ตรงไหน / Staff board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F6E6B;--amber:#E29A2D;--rust:#BE654C;--ink:#1C242B;--graphite:#333F4A;--slate:#66727C;--mist:#B9C1C6;--paper:#F3F0EB;--line:#E6E2DA;--soft:#F7F5F1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;line-height:1.4}
+.wrap{max-width:1200px;margin:0 auto;padding-bottom:40px}
+header{background:var(--ink);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:20px}
+header .sub{font-size:12px;color:#B9C1C6}
+input{min-height:40px;border:1px solid var(--mist);border-radius:10px;padding:0 10px;font:400 15px "IBM Plex Sans Thai",sans-serif;background:#fff;color:var(--ink)}
+button{min-height:38px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 13px "IBM Plex Sans Thai",sans-serif;padding:0 12px;cursor:pointer}
+header button{background:transparent;color:#fff;border:1px solid #66727C}
+.login{margin:24px 16px;background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.top{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 12px;border-bottom:1px solid var(--line)}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.days button{background:#fff;color:var(--graphite);border:1px solid var(--mist);font-weight:500}
+.days button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.days button.today::after{content:" •";color:var(--amber)}
+.top input{width:100%}
+.note{margin:10px 12px 0;padding:8px 12px;border-radius:10px;background:#FBEFD9;color:#7A4E0B;font-size:13px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px;padding:12px}
+.slot{background:#fff;border-radius:14px;padding:12px;border-top:5px solid var(--mist)}
+.slot.now{border-top-color:var(--amber);box-shadow:0 0 0 2px #F5D9A6}
+.slot h2{margin:0;font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.slot h2 .badge{font-size:11px;font-weight:700;color:#7A4E0B;background:#FBEFD9;border-radius:6px;padding:2px 6px}
+.slot .t{font-size:12px;color:var(--slate);margin-bottom:6px}
+.st{border-top:1px solid var(--line);padding:7px 0}
+.st .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.st .h span{font-weight:500;color:var(--slate);white-space:nowrap}
+.st .h span.short{color:var(--rust);font-weight:700}
+.st .w{font-size:11px;color:var(--slate)}
+.names{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.nm{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 9px;font-size:13px;border:1px solid var(--mist);background:#fff;color:var(--ink);cursor:pointer;font-weight:500;min-height:28px}
+.nm.yes{background:#E1F0EF;border-color:#A9D3D0}
+.nm.no{background:#F6E3DD;border-color:#E8C3B7;color:var(--rust);text-decoration:line-through}
+.nm.hit{outline:2px solid var(--amber)}
+.legend{padding:0 12px;font-size:12px;color:var(--slate);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.legend .nm{cursor:default;min-height:22px;padding:1px 8px;font-size:12px}
+.find{margin:12px;background:#fff;border-radius:12px;padding:10px 12px;font-size:14px}
+.find .p{padding:6px 0;border-top:1px solid var(--line)}
+.find .p:first-child{border-top:0}
+.find .tag{display:inline-block;border-radius:6px;padding:1px 6px;margin:2px 3px 0 0;font-size:12px;background:var(--soft);border:1px solid var(--line)}
+.sheet{position:fixed;inset:0;background:rgba(28,36,43,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet .box{background:#fff;width:min(480px,100vw);border-radius:16px 16px 0 0;padding:16px 16px 22px}
+@media (min-width:700px){.sheet{align-items:center}.sheet .box{border-radius:16px}}
+.box h3{margin:0 0 4px;font-size:17px}
+.box .row{display:flex;gap:8px;margin-top:12px}
+.box .row a,.box .row button{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:10px;font-weight:600;text-decoration:none}
+.box a.call{background:var(--teal);color:#fff}
+.box a.line{background:#fff;color:var(--ink);border:1px solid var(--mist)}
+.box .x{background:#fff;color:var(--ink);border:1px solid var(--mist);width:100%;margin-top:8px;min-height:42px}
+.box .hint{font-size:13px;color:var(--slate)}
+.msg{margin:16px;color:var(--graphite);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="sheet" id="sheet"><div class="box" id="box"></div></div>
+<script id="data" type="application/json">/*ROSTER*/</script>
+<script>
+(function(){
+"use strict";
+var C = JSON.parse(document.getElementById('data').textContent);
+var API = C.endpoint.replace(/\/$/, ''), TK = 'mcare2026-admin';
+var app = document.getElementById('app'), sheet = document.getElementById('sheet'), box = document.getElementById('box');
+var TOKEN = '', BY = {}, DOC = null, ANS = {}, DAY = null, Q = '';
+var ST = {}; C.stations.forEach(function(s){ ST[s.id] = s; });
+var DAYS = []; C.slots.forEach(function(s){ var d = s.id.split('_')[0]; if (DAYS.indexOf(d) < 0) DAYS.push(d); });
+var HALF = {am: ['07:30', '12:30'], pm: ['12:30', '18:30'], ev: ['17:30', '21:30']};
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rd(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function wr(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+function short(l){ return String(l).split(' / ')[0]; }
+function bkk(){ var d = new Date(Date.now() + 7 * 3600e3); return {day: 'd' + String(d.getUTCDate()).padStart(2, '0'), month: d.getUTCMonth() + 1, hm: String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0')}; }
+function today(){ var n = bkk(); return n.month === 12 && DAYS.indexOf(n.day) >= 0 ? n.day : null; }
+function nowSlot(){ var n = bkk(), t = today(); if (!t) return null; var hit = null; ['am', 'pm', 'ev'].forEach(function(h){ var w = HALF[h]; if (n.hm >= w[0] && n.hm < w[1] && C.slots.some(function(s){ return s.id === t + '_' + h; })) hit = t + '_' + h; }); return hit; }
+function dayLabel(d){ var s = C.slots.filter(function(x){ return x.id.indexOf(d + '_') === 0; })[0]; return s ? short(s.label).replace(/ (เช้า|บ่าย|ค่ำ).*$/, '') : d; }
+
+function login(msg){
+  app.innerHTML = '<header><div><h1>นิสิตอยู่ตรงไหน / Staff board</h1><div class="sub">MCARE 2026</div></div></header><form class="login" id="lf" method="post" action="#">' +
+    '<input type="text" name="username" autocomplete="username" value="mcare2026-admin" readonly style="display:none">' +
+    '<label for="tok"><b>รหัสผ่าน / Password</b> <span style="font-weight:400;color:#66727C">(staff token or admin token)</span></label><input id="tok" name="password" type="password" autocomplete="current-password">' +
+    '<button type="submit">เปิด / Open</button>' + (msg ? '<div class="msg">' + esc(msg) + '</div>' : '') + '</form>';
+  document.getElementById('lf').onsubmit = function(e){ e.preventDefault(); var t = document.getElementById('tok').value.trim(); if (t) start(t); };
+}
+function api(path){
+  return fetch(API + path, {headers: {Authorization: 'Bearer ' + TOKEN}}).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
+}
+function start(t){
+  TOKEN = t; app.innerHTML = '<div class="msg">กำลังโหลด / Loading...</div>';
+  load().then(function(){ wr(TK, t); frame(); draw(); setInterval(function(){ if (!document.hidden && sheet.style.display !== 'flex') load().then(draw).catch(function(){}); }, 60000); })
+    .catch(function(e){ if (e.status === 401) { wr(TK, null); login('รหัสไม่ถูกต้อง / Wrong token'); } else login('โหลดไม่สำเร็จ / Could not load: ' + e.message); });
+}
+function load(){
+  return Promise.all([api('/staff-list'), api('/roster')]).then(function(x){
+    BY = {}; x[0].staff.forEach(function(p){ BY[p.email] = p; });
+    DOC = x[1].doc || {assign: {}, published: false};
+    ANS = {}; (x[1].answers || []).forEach(function(a){ (ANS[a.email] = ANS[a.email] || {})[a.slot] = a; });
+  });
+}
+function nm(p){ return p ? (p.nick ? p.nick + ' (' + p.name + ')' : p.name) : '?'; }
+function frame(){
+  DAY = DAY || today() || DAYS[0];
+  app.innerHTML = '<header><div><h1>นิสิตอยู่ตรงไหน / Staff board</h1><div class="sub" id="sub"></div></div><span style="display:flex;gap:6px"><a href="roster.html" style="color:#fff;font-size:13px;align-self:center;margin-right:6px">แก้ตาราง / Edit roster</a><button id="rf">รีเฟรช</button></span></header>' +
+    '<div class="top"><div class="days" id="days"></div><input id="q" type="search" placeholder="ค้นชื่อนิสิต เพื่อดูว่าอยู่จุดไหนบ้าง / Find a student" autocomplete="off"></div>' +
+    '<div id="note"></div><div id="find"></div><div class="legend"><span class="nm yes">ยืนยันแล้ว</span><span class="nm">ยังไม่ตอบ</span><span class="nm no">มาไม่ได้</span><span>แตะชื่อเพื่อโทรหรือดู LINE</span></div><div class="cols" id="cols"></div>';
+  document.getElementById('rf').onclick = function(){ load().then(draw); };
+  document.getElementById('q').oninput = function(){ Q = this.value.trim().toLowerCase(); draw(); };
+}
+function draw(){
+  var t = today(), ns = nowSlot();
+  document.getElementById('sub').textContent = 'ข้อมูลล่าสุด ' + bkk().hm + ' น. · ' + (DOC.published ? 'ประกาศแล้ว' : 'ยังไม่ประกาศ');
+  document.getElementById('days').innerHTML = DAYS.map(function(d){ return '<button data-d="' + d + '" class="' + (d === DAY ? 'on' : '') + (d === t ? ' today' : '') + '">' + esc(dayLabel(d)) + '</button>'; }).join('');
+  [].forEach.call(document.querySelectorAll('#days button'), function(b){ b.onclick = function(){ DAY = b.getAttribute('data-d'); draw(); }; });
+  document.getElementById('note').innerHTML = DOC.published ? '' : '<div class="note">ตารางยังไม่ได้ประกาศให้นิสิตเห็น / The roster is not published yet.</div>';
+  var hits = Q ? Object.keys(BY).filter(function(e){ var p = BY[e]; return [p.name, p.nick, p.sid, p.email].join(' ').toLowerCase().indexOf(Q) >= 0; }) : [];
+  document.getElementById('find').innerHTML = Q ? '<div class="find">' + (hits.length ? hits.slice(0, 8).map(function(e){
+    var tags = C.slots.map(function(s){ var w = where(e, s.id); if (!w) return ''; var a = ans(e, s.id); return '<span class="tag">' + esc(short(s.label).replace(/ ธ\.ค\./, '')) + ' · ' + esc(short(ST[w] ? ST[w].label : w)) + (a ? (a.answer === 'yes' ? ' ✓' : ' ✗') : '') + '</span>'; }).join('');
+    return '<div class="p"><b>' + esc(nm(BY[e])) + '</b><br>' + (tags || '<span class="tag">ไม่มีงาน / No shifts</span>') + '</div>';
+  }).join('') : 'ไม่พบชื่อ / No match') + '</div>' : '';
+  var slots = C.slots.filter(function(s){ return s.id.indexOf(DAY + '_') === 0; });
+  document.getElementById('cols').innerHTML = slots.map(function(s){
+    var A = (DOC.assign || {})[s.id] || {}, need = C.needs[s.id] || {};
+    var ids = C.stations.filter(function(x){ return need[x.id] || (A[x.id] && A[x.id].length); });
+    var people = 0; ids.forEach(function(x){ people += (A[x.id] || []).length; });
+    return '<div class="slot' + (s.id === ns ? ' now' : '') + '"><h2>' + esc(short(s.label)) + (s.id === ns ? '<span class="badge">ตอนนี้ / Now</span>' : '<span style="font-size:12px;color:#66727C;font-weight:500">' + people + ' คน</span>') + '</h2><div class="t">' + esc(s.time || '') + '</div>' +
+      ids.map(function(x){
+        var l = A[x.id] || [], ok = l.filter(function(e){ var a = ans(e, s.id); return !a || a.answer !== 'no'; }).length, nd = need[x.id] || 0;
+        return '<div class="st"><div class="h">' + esc(short(x.label)) + '<span class="' + (!x.reserve && ok < nd ? 'short' : '') + '">' + ok + '/' + nd + (!x.reserve && ok < nd ? ' ขาด ' + (nd - ok) : '') + '</span></div><div class="w">' + esc(short(x.where || '')) + '</div><div class="names">' +
+          (l.length ? l.map(function(e){ var a = ans(e, s.id), p = BY[e]; return '<button class="nm' + (a ? ' ' + a.answer : '') + (Q && hits.indexOf(e) >= 0 ? ' hit' : '') + '" data-e="' + esc(e) + '" data-s="' + s.id + '">' + esc(p ? (p.nick || p.name) : '?') + '</button>'; }).join('') : '<span class="w">ยังไม่มีคน / No one yet</span>') + '</div></div>';
+      }).join('') + '</div>';
+  }).join('');
+  [].forEach.call(document.querySelectorAll('.nm[data-e]'), function(b){ b.onclick = function(){ card(b.getAttribute('data-e'), b.getAttribute('data-s')); }; });
+}
+function where(e, slot){ var m = (DOC.assign || {})[slot] || {}; for (var k in m) if ((m[k] || []).indexOf(e) >= 0) return k; return null; }
+function ans(e, slot){ return (ANS[e] && ANS[e][slot]) || null; }
+function card(e, slot){
+  var p = BY[e] || {}, a = ans(e, slot), w = where(e, slot), tel = String(p.phone || '').replace(/[^\d+]/g, '');
+  box.innerHTML = '<h3>' + esc(nm(p)) + '</h3><div class="hint">' + esc(short((C.slots.filter(function(x){ return x.id === slot; })[0] || {}).label || slot)) + ' · ' + esc(short(ST[w] ? ST[w].label : '')) + '<br>' +
+    (a ? (a.answer === 'yes' ? 'ยืนยันแล้วว่ามาได้' : 'แจ้งว่ามาไม่ได้' + (a.note ? ': ' + esc(a.note) : '')) : 'ยังไม่ตอบ') + '<br>' + esc(p.phone || '') + (p.line ? ' · LINE ' + esc(p.line) : '') + '</div>' +
+    '<div class="row">' + (tel ? '<a class="call" href="tel:' + esc(tel) + '">โทร / Call</a>' : '') + (p.line ? '<a class="line" href="https://line.me/ti/p/~' + encodeURIComponent(p.line) + '" target="_blank" rel="noopener">LINE</a>' : '') + '</div>' +
+    '<button class="x" id="cx">ปิด / Close</button>';
+  sheet.style.display = 'flex'; document.getElementById('cx').onclick = close;
+}
+function close(){ sheet.style.display = 'none'; }
+sheet.onclick = function(e){ if (e.target === sheet) close(); };
+var t0 = rd(TK); if (t0) start(t0); else login('');
+})();
+</script>
+</body>
+</html>

@@ -148,12 +148,12 @@ def build_roster():
     payload = {k: ro[k] for k in ("title", "deadline", "deadlineLabel", "deadlineLabelEn", "center", "excludeNames", "slots", "photoLinks", "photoNote", "common") if k in ro}
     payload.update({"endpoint": st["endpoint"], "stations": stations, "needs": needs, "roles": st["roles"]})
     js = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    for src, out in (("roster_template.html", "roster.html"), ("crew_template.html", "crew.html")):
+    for src, out in (("roster_template.html", "roster.html"), ("crew_template.html", "crew.html"), ("board_template.html", "board.html")):
         if not os.path.exists(p("src", src)): continue
         tpl = open(p("src", src), encoding="utf-8").read()
         open(p(out), "w", encoding="utf-8").write(tpl.replace("/*ROSTER*/", js))
     total = sum(sum(v.values()) for v in needs.values())
-    print(f"Built roster.html and crew.html: {len(ro['slots'])} slots, {len(stations)} stations, {total} places")
+    print(f"Built roster.html, crew.html and board.html: {len(ro['slots'])} slots, {len(stations)} stations, {total} places")
 
 def serve(port=8000):
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
