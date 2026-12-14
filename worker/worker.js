@@ -14,7 +14,8 @@
 //           POST /my-roster       a student's own shifts {email, pin} (pin = last 4 digits of the phone in the staff form; public)
 //           POST /my-answer       a student's answer for one shift {email, pin, slot, answer: "yes" | "no", note} (public)
 //           GET  /board           the published roster with nicknames only, no emails or phone numbers (public)
-// Cloakroom: GET  /cloak           items and lost-and-found log (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
+// Cloakroom: GET  /cloak           items and lost-and-found log; ?photo=<id> returns one badge photo
+//                                 (Authorization: Bearer <ADMIN_TOKEN, STAFF_TOKEN or CLOAK_TOKEN>)
 //           POST /cloak           {action: in | out | reopen | remove | found | claimed | unclaim, ...} (same auth)
 //           Tables cloak and lostfound are created on first use; a slot can hold only one item that is not yet returned.
 //           Tables roster_doc and roster_ans are created on first use.
@@ -283,14 +284,22 @@ export default {
       const auth = request.headers.get("Authorization") || "";
       const okAdmin = env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
       const okStaff = env.STAFF_TOKEN && auth === `Bearer ${env.STAFF_TOKEN}`;
-      if (!okAdmin && !okStaff) return json({ ok: false, error: "Unauthorized" }, 401, origin);
+      // CLOAK_TOKEN opens only this endpoint, so cloakroom students never hold a token that reads staff data
+      const okCloak = env.CLOAK_TOKEN && auth === `Bearer ${env.CLOAK_TOKEN}`;
+      if (!okAdmin && !okStaff && !okCloak) return json({ ok: false, error: "Unauthorized" }, 401, origin);
       await env.DB.batch([
+        env.DB.prepare("CREATE TABLE IF NOT EXISTS cloak_photo (id INTEGER PRIMARY KEY, data TEXT NOT NULL)"),
         env.DB.prepare("CREATE TABLE IF NOT EXISTS cloak (id INTEGER PRIMARY KEY AUTOINCREMENT, slot TEXT NOT NULL, name TEXT NOT NULL, affil TEXT, kind TEXT, count INTEGER, note TEXT, in_at TEXT NOT NULL, out_at TEXT, out_note TEXT)"),
         env.DB.prepare("CREATE UNIQUE INDEX IF NOT EXISTS cloak_slot_open ON cloak(slot) WHERE out_at IS NULL"),
         env.DB.prepare("CREATE TABLE IF NOT EXISTS lostfound (id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT NOT NULL, place TEXT, by_name TEXT, found_at TEXT NOT NULL, claimed_at TEXT, claimed_by TEXT)"),
       ]);
       if (request.method === "GET") {
-        const { results: items } = await env.DB.prepare("SELECT * FROM cloak ORDER BY id DESC LIMIT 3000").all();
+        const pid = Number(url.searchParams.get("photo")) || 0;
+        if (pid) {
+          const ph = await env.DB.prepare("SELECT data FROM cloak_photo WHERE id = ?").bind(pid).first();
+          return json(ph ? { ok: true, id: pid, data: ph.data } : { ok: false, error: "No photo" }, ph ? 200 : 404, origin);
+        }
+        const { results: items } = await env.DB.prepare("SELECT c.*, CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS has_photo FROM cloak c LEFT JOIN cloak_photo p ON p.id = c.id ORDER BY c.id DESC LIMIT 3000").all();
         const { results: found } = await env.DB.prepare("SELECT * FROM lostfound ORDER BY id DESC LIMIT 500").all();
         return json({ ok: true, items, found }, 200, origin);
       }
@@ -303,12 +312,16 @@ export default {
       switch (b && b.action) {
         case "in": {
           const slot = txt(b.slot, 12).toUpperCase(), name = txt(b.name, 120);
-          if (!slot || !name) return json({ ok: false, error: "Missing slot or name" }, 400, origin);
+          const photo = typeof b.photo === "string" && b.photo.startsWith("data:image/jpeg;base64,") && b.photo.length <= 700000 ? b.photo : "";
+          if (!/^[A-Z]{1,2}\d{1,3}$/.test(slot)) return json({ ok: false, error: "Bad card number" }, 400, origin);
+          if (!name && !photo) return json({ ok: false, error: "Missing photo or name" }, 400, origin);
           const count = Math.max(1, Math.min(20, Number(b.count) || 1));
           try {
             const r = await env.DB.prepare("INSERT INTO cloak (slot, name, affil, kind, count, note, in_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
               .bind(slot, name, txt(b.affil, 160), txt(b.kind, 30), count, txt(b.note, 300), now).run();
-            return json({ ok: true, id: r.meta.last_row_id, slot, in_at: now }, 200, origin);
+            const newId = r.meta.last_row_id;
+            if (photo) await env.DB.prepare("INSERT OR REPLACE INTO cloak_photo (id, data) VALUES (?, ?)").bind(newId, photo).run();
+            return json({ ok: true, id: newId, slot, in_at: now, has_photo: photo ? 1 : 0 }, 200, origin);
           } catch (e) {
             if (String(e).includes("UNIQUE")) return json({ ok: false, error: "Slot taken" }, 409, origin);
             throw e;
@@ -322,7 +335,7 @@ export default {
           catch (e) { if (String(e).includes("UNIQUE")) return json({ ok: false, error: "Slot taken" }, 409, origin); throw e; }
           return json({ ok: true, id }, 200, origin);
         case "remove":
-          await env.DB.prepare("DELETE FROM cloak WHERE id = ?").bind(id).run();
+          await env.DB.batch([env.DB.prepare("DELETE FROM cloak WHERE id = ?").bind(id), env.DB.prepare("DELETE FROM cloak_photo WHERE id = ?").bind(id)]);
           return json({ ok: true, id }, 200, origin);
         case "found": {
           const what = txt(b.what, 200);
