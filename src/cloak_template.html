@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>MCARE 2026 Cloakroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0F6E6B;--amber:#E29A2D;--rust:#BE654C;--ink:#1C242B;--graphite:#333F4A;--slate:#66727C;--mist:#B9C1C6;--paper:#F3F0EB;--line:#E6E2DA;--soft:#F7F5F1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,sans-serif;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding-bottom:80px}
+header{background:var(--ink);color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{margin:0;font-family:"Space Grotesk","IBM Plex Sans Thai",sans-serif;font-size:19px}
+header .sub{font-size:12px;color:#B9C1C6}
+header button{background:transparent;color:#fff;border:1px solid #66727C;min-height:34px}
+input,textarea,select{width:100%;min-height:46px;border:1px solid var(--mist);border-radius:10px;padding:0 12px;font:400 16px "IBM Plex Sans Thai",sans-serif;background:#fff;color:var(--ink)}
+textarea{min-height:54px;padding:8px 12px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+button{min-height:44px;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 15px "IBM Plex Sans Thai",sans-serif;padding:0 14px;cursor:pointer}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--mist)}
+button.warn{background:#fff;color:var(--rust);border:1px solid #E8C3B7}
+button.big{width:100%;min-height:54px;font-size:17px;margin-top:14px}
+.tabs{display:flex;position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:transparent;color:var(--graphite);border-radius:0;border-bottom:3px solid transparent;font-weight:600;min-height:48px;padding:0 4px;font-size:14px}
+.tabs button.on{color:var(--teal);border-bottom-color:var(--teal)}
+.kpis{display:flex;gap:8px;padding:10px 12px 0;flex-wrap:wrap}
+.kpi{background:#fff;border-radius:12px;padding:8px 12px;flex:1;min-width:96px}
+.kpi b{display:block;font-family:"Space Grotesk",sans-serif;font-size:24px}
+.kpi span{font-size:12px;color:var(--graphite);font-weight:600}
+.pane{padding:4px 12px}
+.box{background:#fff;border-radius:14px;padding:14px;margin-top:10px}
+.kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kinds button{background:#fff;color:var(--ink);border:1px solid var(--mist);font-weight:500;min-height:50px;font-size:14px}
+.kinds button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:48px;background:#fff;color:var(--ink);border:1px solid var(--mist);font-size:20px}
+.step b{font-family:"Space Grotesk",sans-serif;font-size:22px;min-width:30px;text-align:center}
+.slotline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;background:var(--soft);border-radius:10px;padding:8px 12px}
+.slotline b{font-family:"Space Grotesk",sans-serif;font-size:26px;color:var(--teal)}
+.slotline select{width:auto;min-height:40px}
+.done{text-align:center;padding:24px 14px}
+.done .slot{font-family:"Space Grotesk",sans-serif;font-size:72px;color:var(--teal);line-height:1}
+.done .who{font-size:18px;font-weight:600;margin-top:8px}
+.item{background:#fff;border-radius:12px;padding:10px 12px;margin-top:8px;display:flex;gap:12px;align-items:center;border-left:6px solid var(--teal)}
+.item.old{border-left-color:var(--rust)}
+.item.out{border-left-color:var(--mist);background:var(--soft)}
+.item .s{font-family:"Space Grotesk",sans-serif;font-size:28px;min-width:72px;text-align:center;color:var(--teal)}
+.item.old .s{color:var(--rust)}
+.item.out .s{color:var(--slate)}
+.item .i{flex:1;min-width:0}
+.item .n{font-weight:600;font-size:16px}
+.item small{display:block;color:var(--slate);font-size:12px}
+.item .a{display:flex;flex-direction:column;gap:6px}
+.item .a button{min-height:40px;font-size:14px}
+.zone h3{margin:14px 0 6px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px}
+.cell{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center;font-size:11px;min-height:46px;cursor:pointer}
+.cell b{display:block;font-family:"Space Grotesk",sans-serif;font-size:13px;color:var(--slate)}
+.cell.used{background:#E1F0EF;border-color:#A9D3D0}
+.cell.used b{color:var(--teal)}
+.cell.old{background:#F6E3DD;border-color:#E8C3B7}
+.cell.old b{color:var(--rust)}
+.cell span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hint{font-size:13px;color:var(--slate)}
+.empty{padding:16px 4px;color:var(--slate);font-size:14px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:12px;font-size:14px;z-index:9;width:min(92vw,440px)}
+.toast span{flex:1}
+.toast button{min-height:34px;background:var(--amber);color:var(--ink);white-space:nowrap}
+.login{margin:24px 12px;background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.msg{margin:16px;color:var(--graphite);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">ยกเลิก / Undo</button></div>
+<datalist id="names"></datalist>
+<script id="data" type="application/json">/*CLOAK*/</script>
+<script>
+(function(){
+"use strict";
+var C = JSON.parse(document.getElementById('data').textContent);
+var API = C.endpoint.replace(/\/$/, ''), TK = 'mcare2026-admin';
+var app = document.getElementById('app');
+var TOKEN = '', ITEMS = [], FOUND = [], TAB = 'in', KIND = C.kinds[0].id, COUNT = 1, SLOT = '', Q = '', toastT = null, busy = 0;
+var AFF = {}; C.names.forEach(function(x){ AFF[x[0]] = x[1]; });
+document.getElementById('names').innerHTML = C.names.map(function(x){ return '<option value="' + esc(x[0]) + '">'; }).join('');
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function rd(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function wr(k, v){ try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch(e){} }
+function bdate(iso){ return new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 10); }
+function today(){ return bdate(new Date().toISOString()); }
+function when(iso){ if (!iso) return ''; var d = new Date(iso); return d.toLocaleDateString('th-TH', {day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok'}) + ' ' + d.toLocaleTimeString('th-TH', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok'}); }
+function kindLabel(id){ for (var i = 0; i < C.kinds.length; i++) if (C.kinds[i].id === id) return C.kinds[i].label.split(' / ')[0]; return id || ''; }
+function slots(z){ var a = []; for (var i = 1; i <= z.count; i++) a.push(z.id + String(i).padStart(2, '0')); return a; }
+function open(){ return ITEMS.filter(function(x){ return !x.out_at; }); }
+function used(){ var u = {}; open().forEach(function(x){ u[x.slot] = x; }); return u; }
+function freeIn(zone){ var u = used(), z = C.zones.filter(function(x){ return x.id === zone; })[0] || C.zones[0]; return slots(z).filter(function(s){ return !u[s]; }); }
+function zoneOf(kind){ for (var i = 0; i < C.kinds.length; i++) if (C.kinds[i].id === kind) return C.kinds[i].zone; return C.zones[0].id; }
+function pickSlot(){ var f = freeIn(zoneOf(KIND)); if (!f.length) C.zones.some(function(z){ f = freeIn(z.id); return f.length; }); return f[0] || ''; }
+
+function login(msg){
+  app.innerHTML = '<header><div><h1>Cloakroom</h1><div class="sub">MCARE 2026 · ฝากของ / Bag check</div></div></header><form class="login" id="lf" method="post" action="#">' +
+    '<input type="text" name="username" autocomplete="username" value="mcare2026-admin" readonly style="display:none">' +
+    '<label for="tok">รหัสผ่าน / Password <span style="font-weight:400;color:#66727C">(staff token)</span></label><input id="tok" name="password" type="password" autocomplete="current-password">' +
+    '<button type="submit">เปิด / Open</button>' + (msg ? '<div class="msg">' + esc(msg) + '</div>' : '') + '</form>';
+  document.getElementById('lf').onsubmit = function(e){ e.preventDefault(); var t = document.getElementById('tok').value.trim(); if (t) start(t); };
+}
+function api(method, body){
+  var o = {method: method, headers: {Authorization: 'Bearer ' + TOKEN}};
+  if (body) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+  return fetch(API + '/cloak', o).then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok || !j.ok) { var e = new Error(j.error || ('HTTP ' + r.status)); e.status = r.status; throw e; } return j; }); });
+}
+function load(){ return api('GET').then(function(j){ ITEMS = j.items; FOUND = j.found; }); }
+function start(t){
+  TOKEN = t; app.innerHTML = '<div class="msg">กำลังโหลด / Loading...</div>';
+  load().then(function(){ wr(TK, t); frame(); show(); setInterval(function(){ if (!document.hidden && !busy) load().then(lists).catch(function(){}); }, 20000); })
+    .catch(function(e){ if (e.status === 401) { wr(TK, null); login('รหัสไม่ถูกต้อง / Wrong token'); } else login('โหลดไม่สำเร็จ / Could not load: ' + e.message); });
+}
+function frame(){
+  app.innerHTML = '<header><div><h1>Cloakroom</h1><div class="sub">MCARE 2026 · ฝากของ / Bag check</div></div><button id="rf">รีเฟรช</button></header>' +
+    '<div class="tabs"><button data-t="in">รับฝาก<br><small>Check in</small></button><button data-t="out">รับคืน<br><small>Return</small></button><button data-t="room">ในห้อง<br><small>In room</small></button><button data-t="lf">ของหาย<br><small>Lost &amp; found</small></button></div>' +
+    '<div class="kpis" id="kpis"></div><div class="pane" id="pane"></div>';
+  [].forEach.call(app.querySelectorAll('.tabs button'), function(b){ b.onclick = function(){ TAB = b.getAttribute('data-t'); show(); }; });
+  document.getElementById('rf').onclick = function(){ load().then(lists); };
+}
+function kpis(){
+  var o = open(), t = today(), pcs = 0; o.forEach(function(x){ pcs += x.count || 1; });
+  var inT = ITEMS.filter(function(x){ return bdate(x.in_at) === t; }).length, outT = ITEMS.filter(function(x){ return x.out_at && bdate(x.out_at) === t; }).length;
+  var old = o.filter(function(x){ return bdate(x.in_at) < t; }).length, lf = FOUND.filter(function(x){ return !x.claimed_at; }).length;
+  document.getElementById('kpis').innerHTML = '<div class="kpi"><b>' + o.length + '</b><span>รายการในห้อง (' + pcs + ' ชิ้น)</span></div><div class="kpi"><b>' + inT + ' / ' + outT + '</b><span>ฝาก / คืน วันนี้</span></div>' +
+    (old ? '<div class="kpi" style="color:#BE654C"><b>' + old + '</b><span>ค้างจากวันก่อน</span></div>' : '') + (lf ? '<div class="kpi"><b>' + lf + '</b><span>ของหายรอเจ้าของ</span></div>' : '');
+}
+function show(){
+  [].forEach.call(app.querySelectorAll('.tabs button'), function(b){ b.classList.toggle('on', b.getAttribute('data-t') === TAB); });
+  kpis();
+  var pane = document.getElementById('pane');
+  if (TAB === 'in') return formIn(pane);
+  if (TAB === 'out') { pane.innerHTML = '<div class="box"><label for="q">ค้นชื่อ หรือเลขช่อง / Search name or slot</label><input id="q" type="search" autocomplete="off" placeholder="เช่น Kim หรือ A07"></div><div id="res"></div>'; var q = document.getElementById('q'); q.value = Q; q.oninput = function(){ Q = this.value.trim(); results(); }; q.focus(); return results(); }
+  if (TAB === 'room') return room(pane);
+  return lostFound(pane);
+}
+// Refresh only the lists, so a half-filled form is never wiped.
+function lists(){ kpis(); if (TAB === 'out') results(); else if (TAB === 'room') room(document.getElementById('pane')); else if (TAB === 'lf') lfList(); else slotLine(); }
+
+function formIn(pane){
+  SLOT = pickSlot();
+  pane.innerHTML = '<div class="box"><label for="nm">ชื่อตามป้ายชื่อ / Name on badge</label><input id="nm" list="names" autocomplete="off" placeholder="พิมพ์ 2 ถึง 3 ตัวอักษรแล้วเลือก">' +
+    '<label for="af">สังกัด / Affiliation</label><input id="af" autocomplete="off">' +
+    '<label>ประเภท / Type</label><div class="kinds">' + C.kinds.map(function(k){ return '<button type="button" data-k="' + k.id + '"' + (k.id === KIND ? ' class="on"' : '') + '>' + esc(k.label) + '</button>'; }).join('') + '</div>' +
+    '<label>จำนวนชิ้น / Pieces</label><div class="step"><button type="button" id="cm">−</button><b id="cn">' + COUNT + '</b><button type="button" id="cp">+</button></div>' +
+    '<label for="nt">หมายเหตุ / Note <span style="font-weight:400;color:#66727C">(ไม่บังคับ)</span></label><input id="nt" autocomplete="off" placeholder="เช่น กระเป๋าสีดำ ร่มสีแดง">' +
+    '<div id="sl"></div><button class="big" id="go">รับฝาก / Check in</button></div>';
+  var nm = document.getElementById('nm'), af = document.getElementById('af');
+  nm.oninput = function(){ if (AFF[nm.value]) af.value = AFF[nm.value]; };
+  [].forEach.call(pane.querySelectorAll('.kinds button'), function(b){ b.onclick = function(){ KIND = b.getAttribute('data-k'); [].forEach.call(pane.querySelectorAll('.kinds button'), function(x){ x.classList.toggle('on', x === b); }); SLOT = pickSlot(); slotLine(); }; });
+  document.getElementById('cm').onclick = function(){ COUNT = Math.max(1, COUNT - 1); document.getElementById('cn').textContent = COUNT; };
+  document.getElementById('cp').onclick = function(){ COUNT = Math.min(20, COUNT + 1); document.getElementById('cn').textContent = COUNT; };
+  document.getElementById('go').onclick = checkIn;
+  slotLine();
+}
+function slotLine(){
+  var el = document.getElementById('sl'); if (!el) return;
+  var u = used(); if (!SLOT || u[SLOT]) SLOT = pickSlot();
+  var opts = C.zones.map(function(z){ return '<optgroup label="' + esc(z.label) + '">' + slots(z).filter(function(s){ return !u[s]; }).map(function(s){ return '<option' + (s === SLOT ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</optgroup>'; }).join('');
+  el.innerHTML = SLOT ? '<div class="slotline"><span>วางที่ช่อง / Slot<br><b>' + esc(SLOT) + '</b></span><select id="ss" aria-label="เปลี่ยนช่อง">' + opts + '</select></div>' : '<div class="slotline" style="color:#BE654C">ช่องเต็มทุกช่อง / All slots are full</div>';
+  var ss = document.getElementById('ss'); if (ss) ss.onchange = function(){ SLOT = this.value; slotLine(); };
+}
+function checkIn(){
+  var nm = document.getElementById('nm').value.trim(), af = document.getElementById('af').value.trim(), nt = document.getElementById('nt').value.trim();
+  if (!nm) { document.getElementById('nm').focus(); return; }
+  if (!SLOT) return;
+  var btn = document.getElementById('go'); btn.disabled = true; busy++;
+  var body = {action: 'in', slot: SLOT, name: nm, affil: af, kind: KIND, count: COUNT, note: nt};
+  function tryIn(n){
+    return api('POST', body).catch(function(e){
+      if (e.status === 409 && n > 0) return load().then(function(){ SLOT = pickSlot(); body.slot = SLOT; return tryIn(n - 1); });
+      throw e;
+    });
+  }
+  tryIn(2).then(function(j){
+    busy--; ITEMS.unshift({id: j.id, slot: j.slot, name: nm, affil: af, kind: KIND, count: COUNT, note: nt, in_at: j.in_at, out_at: null});
+    kpis(); COUNT = 1; KIND = C.kinds[0].id;
+    document.getElementById('pane').innerHTML = '<div class="box done"><div class="hint">วางของที่ช่อง / Put it in slot</div><div class="slot">' + esc(j.slot) + '</div><div class="who">' + esc(nm) + '</div><div class="hint">' + esc(af) + '</div>' +
+      '<p class="hint" style="margin-top:14px">บอกแขกว่า: "Please show your name badge when you collect your bag."</p><button class="big" id="nx">รับฝากรายต่อไป / Next</button><button class="ghost" id="ud" style="margin-top:8px;width:100%">ยกเลิกรายการนี้ (กรอกผิด)</button></div>';
+    document.getElementById('nx').onclick = function(){ formIn(document.getElementById('pane')); };
+    document.getElementById('ud').onclick = function(){ if (confirm('ลบรายการช่อง ' + j.slot + '?')) act({action: 'remove', id: j.id}).then(function(){ formIn(document.getElementById('pane')); }); };
+  }).catch(function(e){ busy--; btn.disabled = false; alert('บันทึกไม่สำเร็จ / Could not save: ' + e.message); });
+}
+function act(body){ busy++; return api('POST', body).then(function(j){ busy--; return load().then(function(){ lists(); return j; }); }, function(e){ busy--; alert('บันทึกไม่สำเร็จ / Could not save: ' + e.message); throw e; }); }
+
+function row(x, actions){
+  var t = today(), old = !x.out_at && bdate(x.in_at) < t;
+  return '<div class="item' + (x.out_at ? ' out' : (old ? ' old' : '')) + '"><div class="s">' + esc(x.slot) + '</div><div class="i"><div class="n">' + esc(x.name) + '</div><small>' + esc(x.affil || '') + '</small>' +
+    '<small>' + esc(kindLabel(x.kind)) + ' × ' + (x.count || 1) + (x.note ? ' · ' + esc(x.note) : '') + '</small><small>ฝาก ' + esc(when(x.in_at)) + (old ? ' · ค้างจากวันก่อน' : '') + (x.out_at ? ' · คืนแล้ว ' + esc(when(x.out_at)) + (x.out_note ? ' (' + esc(x.out_note) + ')' : '') : '') + '</small></div>' +
+    (actions ? '<div class="a">' + actions + '</div>' : '') + '</div>';
+}
+function results(){
+  var el = document.getElementById('res'); if (!el) return;
+  var q = Q.toLowerCase(), o = open().filter(function(x){ return !q || [x.name, x.affil, x.slot, x.note].join(' ').toLowerCase().indexOf(q) >= 0; }).sort(function(a, b){ return a.slot < b.slot ? -1 : 1; });
+  var rec = ITEMS.filter(function(x){ return x.out_at; }).sort(function(a, b){ return a.out_at < b.out_at ? 1 : -1; }).slice(0, 5);
+  el.innerHTML = (o.length ? o.slice(0, 40).map(function(x){ return row(x, '<button data-out="' + x.id + '">คืนแล้ว</button><button class="ghost" data-nb="' + x.id + '" style="font-size:12px">ไม่มีป้ายชื่อ</button>'); }).join('') : '<div class="empty">' + (q ? 'ไม่พบ / No match' : 'ไม่มีของในห้อง / Nothing in the room') + '</div>') +
+    (!q && rec.length ? '<div class="hint" style="margin-top:16px">คืนล่าสุด / Recently returned</div>' + rec.map(function(x){ return row(x, '<button class="warn" data-ro="' + x.id + '" style="font-size:12px">ยกเลิกการคืน</button>'); }).join('') : '');
+  [].forEach.call(el.querySelectorAll('[data-out]'), function(b){ b.onclick = function(){ giveBack(+b.getAttribute('data-out'), ''); }; });
+  [].forEach.call(el.querySelectorAll('[data-nb]'), function(b){ b.onclick = function(){ var n = prompt('ไม่มีป้ายชื่อ: ตรวจเอกสารอะไร / Checked with which ID?', 'บัตรประชาชน / passport'); if (n !== null) giveBack(+b.getAttribute('data-nb'), 'ไม่มีป้ายชื่อ: ' + n); }; });
+  [].forEach.call(el.querySelectorAll('[data-ro]'), function(b){ b.onclick = function(){ act({action: 'reopen', id: +b.getAttribute('data-ro')}); }; });
+}
+function giveBack(id, note){
+  var x = ITEMS.filter(function(i){ return i.id === id; })[0];
+  act({action: 'out', id: id, note: note}).then(function(){ Q = ''; var q = document.getElementById('q'); if (q) { q.value = ''; q.focus(); } results(); toast('คืนแล้ว / Returned: ' + (x ? x.slot + ' ' + x.name : ''), function(){ act({action: 'reopen', id: id}); }); });
+}
+function room(pane){
+  var u = used(), t = today();
+  pane.innerHTML = C.zones.map(function(z){
+    return '<div class="zone"><h3>' + esc(z.label) + ' · ว่าง ' + slots(z).filter(function(s){ return !u[s]; }).length + '/' + z.count + '</h3><div class="grid">' + slots(z).map(function(s){
+      var x = u[s]; return '<div class="cell' + (x ? (bdate(x.in_at) < t ? ' old' : ' used') : '') + '" data-s="' + s + '"><b>' + s + '</b>' + (x ? '<span>' + esc(x.name) + '</span>' : '') + '</div>';
+    }).join('') + '</div></div>';
+  }).join('') + '<p class="hint">แตะช่องที่มีของเพื่อดูรายละเอียดหรือคืนของ · สีแดงคือของที่ค้างจากวันก่อน</p>';
+  [].forEach.call(pane.querySelectorAll('.cell'), function(c){ c.onclick = function(){ var s = c.getAttribute('data-s'); if (!u[s]) return; TAB = 'out'; Q = s; show(); }; });
+}
+function lostFound(pane){
+  pane.innerHTML = '<div class="box"><label for="lw">เจออะไร / What was found</label><input id="lw" autocomplete="off" placeholder="เช่น ร่มสีน้ำเงิน, iPhone สีดำ">' +
+    '<label for="lp">เจอที่ไหน / Where</label><input id="lp" autocomplete="off" placeholder="เช่น ห้อง Seine แถวหน้า">' +
+    '<label for="lb">ใครเก็บได้ / Found by</label><input id="lb" autocomplete="off"><button class="big" id="lg">บันทึกของที่เก็บได้ / Log item</button></div><div id="lfl"></div>';
+  document.getElementById('lg').onclick = function(){
+    var w = document.getElementById('lw').value.trim(); if (!w) { document.getElementById('lw').focus(); return; }
+    act({action: 'found', what: w, place: document.getElementById('lp').value.trim(), by: document.getElementById('lb').value.trim()}).then(function(){ ['lw', 'lp'].forEach(function(id){ document.getElementById(id).value = ''; }); lfList(); });
+  };
+  lfList();
+}
+function lfList(){
+  var el = document.getElementById('lfl'); if (!el) return;
+  var L = FOUND.slice().sort(function(a, b){ return (a.claimed_at ? 1 : 0) - (b.claimed_at ? 1 : 0) || (a.found_at < b.found_at ? 1 : -1); });
+  el.innerHTML = L.length ? L.map(function(x){
+    return '<div class="item' + (x.claimed_at ? ' out' : '') + '"><div class="i"><div class="n">' + esc(x.what) + '</div><small>เจอที่ ' + esc(x.place || '-') + ' · ' + esc(when(x.found_at)) + (x.by_name ? ' · โดย ' + esc(x.by_name) : '') + '</small>' +
+      (x.claimed_at ? '<small>เจ้าของรับแล้ว: ' + esc(x.claimed_by || '') + ' · ' + esc(when(x.claimed_at)) + '</small>' : '') + '</div><div class="a">' +
+      (x.claimed_at ? '<button class="warn" data-uc="' + x.id + '" style="font-size:12px">ยกเลิก</button>' : '<button data-cl="' + x.id + '">เจ้าของรับแล้ว</button>') + '</div></div>';
+  }).join('') : '<div class="empty">ยังไม่มีของหาย / Nothing logged</div>';
+  [].forEach.call(el.querySelectorAll('[data-cl]'), function(b){ b.onclick = function(){ var w = prompt('ชื่อเจ้าของ / Owner name'); if (w) act({action: 'claimed', id: +b.getAttribute('data-cl'), who: w}); }; });
+  [].forEach.call(el.querySelectorAll('[data-uc]'), function(b){ b.onclick = function(){ act({action: 'unclaim', id: +b.getAttribute('data-uc')}); }; });
+}
+function toast(msg, undo){
+  var t = document.getElementById('toast'), u = document.getElementById('tundo');
+  document.getElementById('tmsg').textContent = msg; u.onclick = function(){ t.style.display = 'none'; undo(); };
+  t.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none'; }, 6000);
+}
+var t0 = rd(TK); if (t0) start(t0); else login('');
+})();
+</script>
+</body>
+</html>

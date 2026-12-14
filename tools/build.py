@@ -31,6 +31,7 @@ def build():
     build_judging(data)
     build_staff()
     build_roster()
+    build_cloak()
     print(f"Built index.html ({len(out)//1024} KB): {len(data['sessions'])} sessions, "
           f"{len(data['talks'])} talks, {len(data['posters'])} posters")
 
@@ -120,6 +121,22 @@ def build_staff():
         tpl = open(p("src", src), encoding="utf-8").read()
         open(p(out), "w", encoding="utf-8").write(tpl.replace("/*STAFF*/", js))
     print("Built staff.html, staff-admin.html, shirt.html and shirt-desk.html")
+
+def build_cloak():
+    path = p("data", "cloak.json")
+    if not os.path.exists(path) or not os.path.exists(p("src", "cloak_template.html")): return
+    cfg = json.load(open(path, encoding="utf-8"))
+    st = json.load(open(p("data", "staff.json"), encoding="utf-8"))
+    prog = json.load(open(p("data", "program.json"), encoding="utf-8"))
+    seen, names = set(), []
+    for n, a in [(t["speaker"], t.get("affil", "")) for t in prog["talks"]] + [(x.get("presenter", ""), x.get("affil", "")) for x in prog["posters"]]:
+        if n and n not in seen:
+            seen.add(n); names.append([n, a])
+    cfg.update({"endpoint": st["endpoint"], "names": sorted(names, key=lambda x: x[0].lower())})
+    js = json.dumps(cfg, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    tpl = open(p("src", "cloak_template.html"), encoding="utf-8").read()
+    open(p("cloak.html"), "w", encoding="utf-8").write(tpl.replace("/*CLOAK*/", js))
+    print(f"Built cloak.html: {sum(z['count'] for z in cfg['zones'])} slots, {len(names)} names")
 
 def build_roster():
     path = p("data", "roster.json")

@@ -1,0 +1,13 @@
+{
+ "title": "MCARE 2026 Cloakroom",
+ "zones": [
+  {"id": "A", "label": "ชั้นวาง A / Shelf A", "count": 30},
+  {"id": "L", "label": "กระเป๋าเดินทาง / Luggage", "count": 20}
+ ],
+ "kinds": [
+  {"id": "bag", "label": "กระเป๋า / Bag", "zone": "A"},
+  {"id": "suitcase", "label": "กระเป๋าเดินทาง / Suitcase", "zone": "L"},
+  {"id": "poster", "label": "ม้วนโปสเตอร์ / Poster tube", "zone": "A"},
+  {"id": "other", "label": "อื่น ๆ / Other", "zone": "A"}
+ ]
+}
