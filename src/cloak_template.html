@@ -110,7 +110,8 @@ button.big{width:100%;min-height:54px;font-size:17px;margin-top:14px}
 var C = JSON.parse(document.getElementById('data').textContent);
 var API = C.endpoint.replace(/\/$/, ''), TK = 'mcare2026-admin';
 var app = document.getElementById('app');
-var TOKEN = '', ITEMS = [], FOUND = [], TAB = 'in', COUNT = 1, PHOTO = '', Q = '', toastT = null, busy = 0, PH = {};
+var TOKEN = '', ITEMS = [], FOUND = [], TAB = 'in', COUNT = 1, PHOTO = '', Q = '', toastT = null, busy = 0, PH = {}, LC = '';
+var LCAT = {}; (C.lostCats || []).forEach(function(c){ LCAT[c[0]] = c[1] + ' / ' + c[2]; });
 var AFF = {}; C.names.forEach(function(x){ AFF[x[0]] = x[1]; });
 document.getElementById('names').innerHTML = C.names.map(function(x){ return '<option value="' + esc(x[0]) + '">'; }).join('');
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -325,12 +326,17 @@ function room(pane){
   [].forEach.call(pane.querySelectorAll('.cell'), function(c){ c.onclick = function(){ var s = c.getAttribute('data-s'); if (!u[s]) return; TAB = 'out'; Q = s; show(); }; });
 }
 function lostFound(pane){
-  pane.innerHTML = '<div class="box"><label for="lw">เจออะไร / What was found</label><input id="lw" autocomplete="off" placeholder="เช่น ร่มสีน้ำเงิน, iPhone สีดำ">' +
+  LC = '';
+  pane.innerHTML = '<div class="box"><label>ประเภท / Type</label><div class="kinds" id="lcs">' + (C.lostCats || []).map(function(c){ return '<button type="button" data-c="' + c[0] + '">' + esc(c[1] + ' / ' + c[2]) + '</button>'; }).join('') + '</div>' +
+    '<p class="hint" style="margin:6px 0 0">แขกจะเห็นแค่ประเภทกับวันที่ในแอปหลัก รายละเอียดด้านล่างเห็นเฉพาะทีมงาน<br>Guests see only the type and date in the main app. Details below are for staff only.</p>' +
+    '<label for="lw">รายละเอียด / Details <span style="font-weight:400;color:#66727C">(สี ยี่ห้อ ของข้างใน)</span></label><input id="lw" autocomplete="off" placeholder="เช่น iPhone สีดำ เคสลายดอกไม้">' +
     '<label for="lp">เจอที่ไหน / Where</label><input id="lp" autocomplete="off" placeholder="เช่น ห้อง Seine แถวหน้า">' +
     '<label for="lb">ใครเก็บได้ / Found by</label><input id="lb" autocomplete="off"><button class="big" id="lg">บันทึกของที่เก็บได้ / Log item</button></div><div id="lfl"></div>';
+  [].forEach.call(pane.querySelectorAll('#lcs button'), function(b){ b.onclick = function(){ LC = b.getAttribute('data-c'); [].forEach.call(pane.querySelectorAll('#lcs button'), function(x){ x.classList.toggle('on', x === b); }); }; });
   document.getElementById('lg').onclick = function(){
-    var w = document.getElementById('lw').value.trim(); if (!w) { document.getElementById('lw').focus(); return; }
-    act({action: 'found', what: w, place: document.getElementById('lp').value.trim(), by: document.getElementById('lb').value.trim()}).then(function(){ ['lw', 'lp'].forEach(function(id){ document.getElementById(id).value = ''; }); lfList(); });
+    if (!LC) { alert('เลือกประเภทก่อน / Choose a type first'); return; }
+    var w = document.getElementById('lw').value.trim() || LCAT[LC];
+    act({action: 'found', cat: LC, what: w, place: document.getElementById('lp').value.trim(), by: document.getElementById('lb').value.trim()}).then(function(){ ['lw', 'lp'].forEach(function(id){ document.getElementById(id).value = ''; }); lostFound(document.getElementById('pane')); });
   };
   lfList();
 }
@@ -338,7 +344,7 @@ function lfList(){
   var el = document.getElementById('lfl'); if (!el) return;
   var L = FOUND.slice().sort(function(a, b){ return (a.claimed_at ? 1 : 0) - (b.claimed_at ? 1 : 0) || (a.found_at < b.found_at ? 1 : -1); });
   el.innerHTML = L.length ? L.map(function(x){
-    return '<div class="item' + (x.claimed_at ? ' out' : '') + '"><div class="i"><div class="n">' + esc(x.what) + '</div><small>เจอที่ ' + esc(x.place || '-') + ' · ' + esc(when(x.found_at)) + (x.by_name ? ' · โดย ' + esc(x.by_name) : '') + '</small>' +
+    return '<div class="item' + (x.claimed_at ? ' out' : '') + '"><div class="i"><div class="n">' + (x.cat && LCAT[x.cat] ? '<span class="hint" style="font-weight:600">' + esc(LCAT[x.cat]) + '</span><br>' : '') + esc(x.what) + '</div><small>เจอที่ ' + esc(x.place || '-') + ' · ' + esc(when(x.found_at)) + (x.by_name ? ' · โดย ' + esc(x.by_name) : '') + '</small>' +
       (x.claimed_at ? '<small>เจ้าของรับแล้ว: ' + esc(x.claimed_by || '') + ' · ' + esc(when(x.claimed_at)) + '</small>' : '') + '</div><div class="a">' +
       (x.claimed_at ? '<button class="warn" data-uc="' + x.id + '" style="font-size:12px">ยกเลิก</button>' : '<button data-cl="' + x.id + '">เจ้าของรับแล้ว</button>') + '</div></div>';
   }).join('') : '<div class="empty">ยังไม่มีของหาย / Nothing logged</div>';

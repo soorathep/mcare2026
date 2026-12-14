@@ -1,13 +1,94 @@
 {
  "title": "MCARE 2026 Cloakroom",
  "zones": [
-  {"id": "A", "label": "ชั้นวาง A / Shelf A", "count": 30},
-  {"id": "L", "label": "กระเป๋าเดินทาง / Luggage", "count": 20}
+  {
+   "id": "A",
+   "label": "ชั้นวาง A / Shelf A",
+   "count": 30
+  },
+  {
+   "id": "L",
+   "label": "กระเป๋าเดินทาง / Luggage",
+   "count": 20
+  }
  ],
  "kinds": [
-  {"id": "bag", "label": "กระเป๋า / Bag", "zone": "A"},
-  {"id": "suitcase", "label": "กระเป๋าเดินทาง / Suitcase", "zone": "L"},
-  {"id": "poster", "label": "ม้วนโปสเตอร์ / Poster tube", "zone": "A"},
-  {"id": "other", "label": "อื่น ๆ / Other", "zone": "A"}
+  {
+   "id": "bag",
+   "label": "กระเป๋า / Bag",
+   "zone": "A"
+  },
+  {
+   "id": "suitcase",
+   "label": "กระเป๋าเดินทาง / Suitcase",
+   "zone": "L"
+  },
+  {
+   "id": "poster",
+   "label": "ม้วนโปสเตอร์ / Poster tube",
+   "zone": "A"
+  },
+  {
+   "id": "other",
+   "label": "อื่น ๆ / Other",
+   "zone": "A"
+  }
+ ],
+ "lostCats": [
+  [
+   "phone",
+   "โทรศัพท์",
+   "Phone"
+  ],
+  [
+   "umbrella",
+   "ร่ม",
+   "Umbrella"
+  ],
+  [
+   "bag",
+   "กระเป๋า",
+   "Bag"
+  ],
+  [
+   "wallet",
+   "กระเป๋าสตางค์",
+   "Wallet"
+  ],
+  [
+   "keys",
+   "กุญแจ",
+   "Keys"
+  ],
+  [
+   "keycard",
+   "คีย์การ์ดห้องพัก",
+   "Room keycard"
+  ],
+  [
+   "card",
+   "บัตร",
+   "Card"
+  ],
+  [
+   "electronics",
+   "อุปกรณ์ไฟฟ้า",
+   "Electronics"
+  ],
+  [
+   "clothing",
+   "เสื้อผ้า",
+   "Clothing"
+  ],
+  [
+   "bottle",
+   "ขวดน้ำ",
+   "Water bottle"
+  ],
+  [
+   "other",
+   "อื่นๆ",
+   "Other"
+  ]
  ]
 }

@@ -18,6 +18,7 @@
 //                                 (Authorization: Bearer <ADMIN_TOKEN, STAFF_TOKEN or CLOAK_TOKEN>)
 //           POST /cloak           {action: in | out | reopen | remove | found | claimed | unclaim, ...} (same auth)
 //           Tables cloak and lostfound are created on first use; a slot can hold only one item that is not yet returned.
+// Lost:     GET  /lost            public list of unclaimed found items: type and date only
 //           Tables roster_doc and roster_ans are created on first use.
 // Gifts:    /submit returns a gift code to GIFTS.total respondents drawn at random among the first GIFTS.pool (not linked to the answers, so the survey stays anonymous)
 //           POST /claim           mark a gift code as collected (X-Desk-Token: <DESK_TOKEN>)
@@ -121,6 +122,16 @@ function validate(a) {
     }
   }
   return clean;
+}
+
+// Lost and found: public list shows only the item type and the day it was found, never the details staff logged
+const LOST_CATS = ["phone", "umbrella", "bag", "wallet", "keys", "keycard", "card", "electronics", "clothing", "bottle", "other"];
+let lostReady = false;
+async function ensureLost(env) {
+  if (lostReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS lostfound (id INTEGER PRIMARY KEY AUTOINCREMENT, what TEXT NOT NULL, place TEXT, by_name TEXT, found_at TEXT NOT NULL, claimed_at TEXT, claimed_by TEXT)").run();
+  try { await env.DB.prepare("ALTER TABLE lostfound ADD COLUMN cat TEXT").run(); } catch (e) { /* column already there */ }
+  lostReady = true;
 }
 
 export default {
@@ -280,6 +291,13 @@ export default {
       else await env.DB.prepare("UPDATE staff SET data = json_set(data, '$.shirt_got', ?, '$.shirt_at', ?) WHERE email = ?").bind(size, at, email).run();
       return json({ ok: true, email, shirt_got: size, shirt_at: at }, 200, origin);
     }
+    if (url.pathname === "/lost" && request.method === "GET") {
+      // public: open items only, type and date only
+      await ensureLost(env);
+      const { results } = await env.DB.prepare("SELECT cat, found_at FROM lostfound WHERE claimed_at IS NULL ORDER BY id DESC LIMIT 200").all();
+      return json({ ok: true, items: results.map(r => ({ cat: LOST_CATS.includes(r.cat) ? r.cat : "other", found_at: r.found_at })) }, 200, origin);
+    }
+
     if (url.pathname === "/cloak") {
       const auth = request.headers.get("Authorization") || "";
       const okAdmin = env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
@@ -300,6 +318,7 @@ export default {
           return json(ph ? { ok: true, id: pid, data: ph.data } : { ok: false, error: "No photo" }, ph ? 200 : 404, origin);
         }
         const { results: items } = await env.DB.prepare("SELECT c.*, CASE WHEN p.id IS NULL THEN 0 ELSE 1 END AS has_photo FROM cloak c LEFT JOIN cloak_photo p ON p.id = c.id ORDER BY c.id DESC LIMIT 3000").all();
+        await ensureLost(env);
         const { results: found } = await env.DB.prepare("SELECT * FROM lostfound ORDER BY id DESC LIMIT 500").all();
         return json({ ok: true, items, found }, 200, origin);
       }
@@ -340,7 +359,9 @@ export default {
         case "found": {
           const what = txt(b.what, 200);
           if (!what) return json({ ok: false, error: "Missing item" }, 400, origin);
-          const r = await env.DB.prepare("INSERT INTO lostfound (what, place, by_name, found_at) VALUES (?, ?, ?, ?)").bind(what, txt(b.place, 120), txt(b.by, 80), now).run();
+          await ensureLost(env);
+          const cat = LOST_CATS.includes(b.cat) ? b.cat : "other";
+          const r = await env.DB.prepare("INSERT INTO lostfound (what, place, by_name, found_at, cat) VALUES (?, ?, ?, ?, ?)").bind(what, txt(b.place, 120), txt(b.by, 80), now, cat).run();
           return json({ ok: true, id: r.meta.last_row_id }, 200, origin);
         }
         case "claimed":

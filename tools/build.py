@@ -20,6 +20,9 @@ def build():
     if bad: sys.exit("Unknown room/session references: " + ", ".join(bad[:10]))
     if os.path.exists(p("data", "info.json")):
         data["info"] = json.load(open(p("data", "info.json"), encoding="utf-8"))
+    if os.path.exists(p("data", "cloak.json")) and os.path.exists(p("data", "staff.json")):
+        cl = json.load(open(p("data", "cloak.json"), encoding="utf-8"))
+        data["lost"] = {"endpoint": json.load(open(p("data", "staff.json"), encoding="utf-8"))["endpoint"], "cats": cl.get("lostCats", [])}
     if os.path.exists(p("data", "survey.json")):
         data["meta"]["surveyFrom"] = json.load(open(p("data", "survey.json"), encoding="utf-8")).get("showInAppFrom")
     tpl = open(p("src", "template.html"), encoding="utf-8").read()
