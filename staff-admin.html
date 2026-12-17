@@ -38,6 +38,11 @@ table.list th{text-align:left;font-weight:700;color:var(--graphite);border-botto
 table.list td{border-bottom:1px solid var(--line);padding:6px;vertical-align:top}
 table.list td small{color:var(--slate)}
 .msg{margin:16px;color:var(--graphite);font-size:14px}
+button.ed{min-height:30px;padding:0 10px;font-size:12px;margin-top:4px}
+.edf{display:flex;flex-direction:column;gap:6px;min-width:200px}
+.edf input{min-height:36px;font-size:14px}
+.edf span{display:flex;gap:6px}
+.err{color:var(--rust);font-size:12px}
 </style>
 </head>
 <body>
@@ -49,7 +54,7 @@ table.list td small{color:var(--slate)}
 var S = JSON.parse(document.getElementById('data').textContent);
 var app = document.getElementById('app');
 var TK = 'mcare2026-admin';
-var R = [];
+var R = [], T = '';
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function login(msg){
   app.innerHTML = '<header><h1>Student staff / นิสิตช่วยงาน</h1></header><form class="login" id="lf" method="post" action="#">' +
@@ -64,7 +69,7 @@ function load(t){
   app.innerHTML = '<div class="msg">กำลังโหลด / Loading...</div>';
   fetch(S.endpoint.replace(/\/$/, '') + '/staff-list', {headers: {Authorization: 'Bearer ' + t}})
     .then(function(r){ return r.json().then(function(j){ if (!r.ok || !j.ok) throw new Error(j.error || 'Error'); return j.staff; }); })
-    .then(function(list){ try { localStorage.setItem(TK, t); } catch(e){} R = list; show(); })
+    .then(function(list){ try { localStorage.setItem(TK, t); } catch(e){} T = t; R = list; show(); })
     .catch(function(e){ forget(); login(e.message === 'Unauthorized' ? 'Token ไม่ถูกต้อง / Wrong token' : 'โหลดไม่สำเร็จ / Could not load: ' + e.message); });
 }
 function label(list, id){ for (var i = 0; i < list.length; i++) if (list[i][0] === id) return list[i][1]; return id; }
@@ -91,14 +96,29 @@ function show(){
   h += heat('meet', S.meetDays, S.meetTimes, 'เวลาที่สะดวกประชุม / Weekly meeting availability (people free)', 'กดช่องเพื่อดูว่าใครว่างและใครไม่ว่าง ช่องสีเข้มคือช่วงที่ว่างพร้อมกันมากที่สุด / Tap a cell to see who is free and who is not. Darker cells have more people free.');
   h += heat('event', S.eventDays, S.eventTimes, 'วันที่ช่วยงานได้ / Availability during the conference (people)', 'กดช่องเพื่อดูรายชื่อ / Tap a cell to see who is available.');
   h += '<div class="card"><h2>รายชื่อ / Staff list</h2><table class="list"><thead><tr><th>ชื่อ / Name</th><th>ระดับ / Level</th><th>โทร / Phone</th><th>LINE</th><th>อีเมล / Email</th><th>งานที่สนใจ / Tasks</th><th>เสื้อ / Shirt</th><th>อาหาร, หมายเหตุ / Diet, notes</th></tr></thead><tbody>' +
-    R.map(function(r){ return '<tr><td><b>' + esc(nm(r)) + '</b><br><small>' + esc([r.sid, r.dept].filter(Boolean).join(' · ')) + '</small></td><td>' + esc(r.level) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.line) + '</td><td>' + esc(r.email) + '</td><td>' + esc((r.roles || []).map(function(x){ return label(S.roles, x).split(' / ')[0]; }).join(', ')) + (r.lang ? '<br><small>ภาษา / Languages: ' + esc(r.lang) + '</small>' : '') + '</td><td>' + esc(r.shirt) + '</td><td>' + esc(r.diet) + (r.note ? '<br><small>' + esc(r.note) + '</small>' : '') + '</td></tr>'; }).join('') +
+    R.map(function(r, i){ return '<tr><td id="nc' + i + '"><b>' + esc(nm(r)) + '</b><br><small>' + esc([r.sid, r.dept].filter(Boolean).join(' · ')) + '</small><br><button class="ghost ed" data-ed="' + i + '">แก้ชื่อ / Edit name</button></td><td>' + esc(r.level) + '</td><td>' + esc(r.phone) + '</td><td>' + esc(r.line) + '</td><td>' + esc(r.email) + '</td><td>' + esc((r.roles || []).map(function(x){ return label(S.roles, x).split(' / ')[0]; }).join(', ')) + (r.lang ? '<br><small>ภาษา / Languages: ' + esc(r.lang) + '</small>' : '') + '</td><td>' + esc(r.shirt) + '</td><td>' + esc(r.diet) + (r.note ? '<br><small>' + esc(r.note) + '</small>' : '') + '</td></tr>'; }).join('') +
     '</tbody></table></div>';
   app.innerHTML = h;
   [].forEach.call(app.querySelectorAll('table.hm button'), function(b){ b.onclick = function(){ pick(b); }; });
+  [].forEach.call(app.querySelectorAll('[data-ed]'), function(b){ b.onclick = function(){ edit(+b.getAttribute('data-ed')); }; });
   document.getElementById('out').onclick = function(){ forget(); login(''); };
   document.getElementById('csv').onclick = csv;
   document.getElementById('cl').onclick = function(){ copy(R.map(function(r){ return nm(r) + ': ' + r.line; }).join('\n'), this); };
   document.getElementById('ce').onclick = function(){ copy(R.map(function(r){ return r.email; }).join(', '), this); };
+}
+function edit(i){
+  var r = R[i], c = document.getElementById('nc' + i);
+  c.innerHTML = '<div class="edf"><label>ชื่อ-นามสกุล / Full name<input id="en' + i + '" value="' + esc(r.name) + '"></label><label>ชื่อเล่น / Nickname<input id="ek' + i + '" value="' + esc(r.nick || '') + '"></label><span><button id="es' + i + '">บันทึก / Save</button><button class="ghost" id="ex' + i + '">ยกเลิก / Cancel</button></span><div class="err" id="ee' + i + '"></div></div>';
+  document.getElementById('ex' + i).onclick = show;
+  document.getElementById('es' + i).onclick = function(){
+    var btn = this, n = document.getElementById('en' + i).value.trim(), k = document.getElementById('ek' + i).value.trim();
+    if (!n) { document.getElementById('ee' + i).textContent = 'ต้องมีชื่อ / Name is required'; return; }
+    btn.disabled = true; btn.textContent = 'กำลังบันทึก / Saving...';
+    fetch(S.endpoint.replace(/\/$/, '') + '/staff-edit', {method: 'POST', headers: {'Content-Type': 'application/json', Authorization: 'Bearer ' + T}, body: JSON.stringify({email: r.email, name: n, nick: k})})
+      .then(function(x){ return x.json().then(function(j){ if (!x.ok || !j.ok) throw new Error(j.error || 'Error'); return j; }); })
+      .then(function(){ r.name = n; r.nick = k; show(); })
+      .catch(function(e){ btn.disabled = false; btn.textContent = 'บันทึก / Save'; document.getElementById('ee' + i).textContent = e.message === 'Unauthorized' ? 'ต้องใช้ admin token / Admin token needed' : 'บันทึกไม่สำเร็จ / Could not save: ' + e.message; });
+  };
 }
 function pick(b){
   var key = b.getAttribute('data-k'), id = b.getAttribute('data-id');

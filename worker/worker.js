@@ -8,6 +8,7 @@
 // Staff:    POST /staff           student staff sign-up; same email updates the record (public)
 //           POST /staff-shirt     change only the shirt size of an existing record, by email (public)
 //           GET  /staff-list      all staff records (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
+//           POST /staff-edit      fix name/nick {email, name, nick} (Authorization: Bearer <ADMIN_TOKEN>)
 //           POST /staff-pickup    mark a shirt as handed out ({email, size}) or undo ({email, size: null}) (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
 // Roster:   GET  /roster          roster document and all answers (Authorization: Bearer <ADMIN_TOKEN or STAFF_TOKEN>)
 //           POST /roster          save the roster document {assign, exclude, published} (same auth)
@@ -451,6 +452,21 @@ export default {
       }
       const { results: ans } = await env.DB.prepare("SELECT slot, answer, note, at FROM roster_ans WHERE email = ?").bind(email).all();
       return json({ ok: true, published: true, name, shifts, answers: ans, updated_at: d.published_at || d.updated_at }, 200, origin);
+    }
+    if (url.pathname === "/staff-edit" && request.method === "POST") {
+      // ADMIN_TOKEN only: fix a student's name or nickname
+      const auth = request.headers.get("Authorization") || "";
+      if (!env.ADMIN_TOKEN || auth !== `Bearer ${env.ADMIN_TOKEN}`) return json({ ok: false, error: "Unauthorized" }, 401, origin);
+      let b; try { b = await request.json(); } catch { return json({ ok: false, error: "Bad JSON" }, 400, origin); }
+      const email = String(b.email || "").trim().toLowerCase();
+      const name = String(b.name || "").trim().slice(0, 120);
+      const nick = String(b.nick || "").trim().slice(0, 60);
+      if (!email || !name) return json({ ok: false, error: "Name is required" }, 400, origin);
+      const row = await env.DB.prepare("SELECT data FROM staff WHERE lower(email) = ?").bind(email).first();
+      if (!row) return json({ ok: false, error: "Not found" }, 404, origin);
+      const d = JSON.parse(row.data); d.name = name; d.nick = nick;
+      await env.DB.prepare("UPDATE staff SET data = ?, updated_at = ? WHERE lower(email) = ?").bind(JSON.stringify(d), new Date().toISOString(), email).run();
+      return json({ ok: true, staff: d }, 200, origin);
     }
     if (url.pathname === "/staff-list" && request.method === "GET") {
       // ADMIN_TOKEN, or STAFF_TOKEN for team members who should see only the staff list
