@@ -82,7 +82,7 @@ function hist(vals, lo, hi, step, w, hgt, xl, color){
   g += '<line x1="' + L + '" x2="' + (L + pw) + '" y1="' + (T + ph) + '" y2="' + (T + ph) + '" stroke="#333F4A"/><text x="' + (L + pw / 2) + '" y="' + (hgt - 2) + '" font-size="11" text-anchor="middle" fill="#333F4A">' + esc(xl) + '</text></svg>';
   return g;
 }
-var DS = 'all';
+var DS = 'all', RK = 'total';
 function dist(J, SA, JN, jst){
   var SB = {}; D.posters.forEach(function(p){ SB[p.board] = String(p.session); });
   var S = DS === 'all' ? SA : SA.filter(function(s){ return SB[s.board] === DS; });
@@ -160,19 +160,26 @@ function show(){
         z: mean(ss.map(function(s){ var st = jst[s.judge_code]; return st.sd > 0 ? (s.total - st.m) / st.sd : 0; })), crit: {}, judges: ss.map(function(s){ return JN[s.judge_code] + ' (' + s.total + ')'; }).join(', ')};
       CR.forEach(function(c){ r.crit[c.id] = mean(ss.map(function(s){ return s.scores[c.id]; }).filter(function(v){ return typeof v === 'number'; })); });
       return r; });
-    rows.sort(function(a, b){ return (b.total == null ? -1 : b.total) - (a.total == null ? -1 : a.total) || (b.z || 0) - (a.z || 0); });
+    var byT = function(a, b){ return (b.total == null ? -1e9 : b.total) - (a.total == null ? -1e9 : a.total) || (b.z == null ? -1e9 : b.z) - (a.z == null ? -1e9 : a.z); };
+    var byZ = function(a, b){ return (b.z == null ? -1e9 : b.z) - (a.z == null ? -1e9 : a.z) || (b.total == null ? -1e9 : b.total) - (a.total == null ? -1e9 : a.total); };
+    var setRank = function(key, cmp, val){ rows.sort(cmp); var rk = 0, lv = null; rows.forEach(function(r, i){ var v = val(r); if (v == null) { r[key] = null; return; } if (lv == null || v.toFixed(3) !== lv) { rk = i + 1; lv = v.toFixed(3); } r[key] = rk; }); };
+    setRank('rT', byT, function(r){ return r.total; });
+    setRank('rZ', byZ, function(r){ return r.z; });
+    rows.sort(RK === 'adj' ? byZ : byT);
     var rank = 0, last = null;
-    h += '<div class="card"><h2>Session ' + cur + ' ranking</h2><p class="note">Ranked by mean total. "Adj." is the mean z-score after adjusting for each judge\'s strictness; use it to check close calls. A red judge count means the poster still needs scores.</p><div class="tw"><table><tr><th>Rank</th><th>Board</th><th>Poster</th><th>Sym.</th>' + CR.map(function(c){ return '<th class="n" title="' + esc(c.name) + '">' + esc(c.name.split(' ')[0]) + '</th>'; }).join('') + '<th class="n">Total</th><th class="n">Adj.</th><th class="n">Judges</th></tr>';
+    h += '<div class="tabs" style="padding-top:12px"><span style="align-self:center;font-size:12px;font-weight:600;color:#333F4A">Rank by:</span><button class="tab" data-rk="total" aria-pressed="' + (RK === 'total') + '">Total</button><button class="tab" data-rk="adj" aria-pressed="' + (RK === 'adj') + '">Adj. (judge-adjusted)</button></div>';
+    h += '<div class="card"><h2>Session ' + cur + ' ranking by ' + (RK === 'adj' ? 'Adj.' : 'Total') + '</h2><p class="note">The other rank is shown in grey under the rank. Ranked by ' + (RK === 'adj' ? 'Adj' : 'mean total') + '. "Adj." is the mean z-score after adjusting for each judge\'s strictness; use it to check close calls. A red judge count means the poster still needs scores.</p><div class="tw"><table><tr><th>Rank</th><th>Board</th><th>Poster</th><th>Sym.</th>' + CR.map(function(c){ return '<th class="n" title="' + esc(c.name) + '">' + esc(c.name.split(' ')[0]) + '</th>'; }).join('') + '<th class="n">Total</th><th class="n">Adj.</th><th class="n">Judges</th></tr>';
     rows.forEach(function(r, i){
-      if (r.total !== last) { rank = i + 1; last = r.total; }
+      rank = RK === 'adj' ? r.rZ : r.rT; var other = RK === 'adj' ? r.rT : r.rZ;
       var inc = r.n < r.need;
-      h += '<tr class="' + (rank <= 3 && r.total != null && !inc ? 'top' : '') + '"><td class="rk">' + (r.total == null ? '–' : rank) + '</td><td><b>' + esc(r.p.board) + '</b></td><td>' + esc(r.p.title) + '<br><span style="color:var(--slate)">' + esc(r.p.presenter) + ' · ' + esc(r.p.affil) + '</span><br><span style="color:var(--slate);font-size:12px">' + esc(r.judges) + '</span></td><td>' + esc(r.p.symposium) + '</td>' +
+      h += '<tr class="' + (rank != null && rank <= 3 && !inc ? 'top' : '') + '"><td class="rk">' + (rank == null ? '–' : rank) + (other != null ? '<br><span style="font:400 11px Inter,sans-serif;color:#66727C;white-space:nowrap">' + (RK === 'adj' ? 'Total' : 'Adj.') + ' #' + other + '</span>' : '') + '</td><td style="white-space:nowrap"><b>' + esc(r.p.board) + '</b></td><td>' + esc(r.p.title) + '<br><span style="color:var(--slate)">' + esc(r.p.presenter) + ' · ' + esc(r.p.affil) + '</span><br><span style="color:var(--slate);font-size:12px">' + esc(r.judges) + '</span></td><td>' + esc(r.p.symposium) + '</td>' +
         CR.map(function(c){ return '<td class="n">' + fmt(r.crit[c.id]) + '</td>'; }).join('') + '<td class="n"><b>' + fmt(r.total) + '</b></td><td class="n">' + fmt(r.z, 2) + '</td><td class="n' + (inc ? ' warn' : '') + '">' + r.n + ' / ' + r.need + '</td></tr>';
     });
     h += '</table></div></div>';
   }
   app.innerHTML = h;
   app.querySelectorAll('[data-s]').forEach(function(b){ b.onclick = function(){ cur = b.getAttribute('data-s'); show(); }; });
+  app.querySelectorAll('[data-rk]').forEach(function(b){ b.onclick = function(){ RK = b.getAttribute('data-rk'); show(); }; });
   app.querySelectorAll('[data-ds]').forEach(function(b){ b.onclick = function(){ DS = b.getAttribute('data-ds'); show(); }; });
   document.getElementById('out').onclick = function(){ forget(); login(); };
   document.getElementById('rf').onclick = function(){ var t = null; try { t = localStorage.getItem(TK) || sessionStorage.getItem(TK); } catch(e){} if (t) load(t); };
