@@ -35,6 +35,20 @@ button.ghost{background:#fff;color:var(--ink);border:1px solid var(--mist)}
 .c{padding:10px 0;border-top:1px solid var(--line);font-size:14px;white-space:pre-wrap}
 .c:first-of-type{border-top:0}
 .msg{margin:16px;color:var(--graphite);font-size:14px}
+.bar5{display:flex;height:16px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar5 i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--graphite);margin:0 0 8px}
+.lg span{display:inline-flex;align-items:center;gap:4px}.lg i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.r5{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 92px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.r5 b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}.r5 b small{display:block;font-weight:400;color:var(--slate);font-size:11px}
+.r5 span small{display:block;color:var(--slate);font-size:12px}
+.flt{margin:12px 16px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:600;color:var(--graphite)}
+select{min-height:40px;border:1px solid var(--mist);border-radius:10px;padding:0 10px;font:400 14px Inter,sans-serif;background:#fff;max-width:100%}
+table.cmp{border-collapse:collapse;width:100%;font-size:13px}table.cmp th,table.cmp td{padding:7px 8px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.cmp th:first-child,table.cmp td:first-child{text-align:left}table.cmp th{font-size:11px;color:var(--graphite);border-top:0;vertical-align:bottom}
+.tw{overflow-x:auto}.note{font-size:12px;color:var(--slate);margin:0 0 8px}
+.sw{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) 44px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px}
+.sw .track i.w{background:var(--rust)}
 </style>
 </head>
 <body>
@@ -66,7 +80,17 @@ function load(tok, remember){
     .then(function(J){ var R = J.responses; GIFTS = J.gifts || null; ORGS = J.organizers || []; try { if (remember === true) localStorage.setItem(TK, tok); else if (remember === false) sessionStorage.setItem(TK, tok); } catch(e){} show(R); })
     .catch(function(e){ forget(); login(e.message === 'Unauthorized' ? 'Wrong token. Please try again.' : 'Could not load: ' + e.message); });
 }
-function show(R){
+var FL = 'all', CMP = 'region';
+var C5 = ['#BE654C', '#DCA493', '#B9C1C6', '#7FB3AF', '#0F6E6B'];
+function qById(id){ var f = null; S.sections.forEach(function(s){ s.questions.forEach(function(q){ if (q.id === id) f = q; }); }); return f; }
+function groups(){ var g = []; ['region', 'position', 'inst', 'times', 'roles'].forEach(function(id){ var q = qById(id); if (q) q.options.forEach(function(o){ g.push({k: id + '=' + o, q: q, o: o, label: (id === 'roles' ? 'Role' : id === 'times' ? 'Attended' : id.charAt(0).toUpperCase() + id.slice(1)) + ': ' + o}); }); }); return g; }
+function inG(r, id, o){ var v = r[id]; return Array.isArray(v) ? v.indexOf(o) >= 0 : v === o; }
+function ratingQs(){ var a = []; S.sections.forEach(function(s){ if (!s.separate) s.questions.forEach(function(q){ if (q.type === 'rating') a.push(q); }); }); return a; }
+function stat(R, q){ var v = R.map(function(r){ return r[q.id]; }).filter(function(x){ return typeof x === 'number'; }); var c = [0,0,0,0,0]; v.forEach(function(x){ if (x >= 1 && x <= 5) c[x - 1]++; });
+  var m = v.length ? v.reduce(function(a,b){ return a + b; }, 0) / v.length : null; return {n: v.length, c: c, m: m, top: v.length ? (c[3] + c[4]) / v.length : null, low: v.length ? (c[0] + c[1]) / v.length : null}; }
+function pct(x){ return x == null ? '–' : Math.round(100 * x) + '%'; }
+function show(RA){
+  var R = FL === 'all' ? RA : RA.filter(function(r){ var p = FL.split('='); return inG(r, p[0], p.slice(1).join('=')); });
   var n = R.length;
   var nx = R.filter(function(r){ return typeof r.nextmcare === 'number'; });
   var nxMean = nx.length ? nx.reduce(function(a,r){ return a + r.nextmcare; }, 0) / nx.length : null;
@@ -74,18 +98,40 @@ function show(R){
   var ovMean = ov.length ? (ov.reduce(function(a,r){ return a + r.overall; }, 0) / ov.length) : null;
   var h = '<header><h1>Feedback results</h1><span style="display:flex;gap:8px"><button class="ghost" id="csv">Download CSV</button><button class="ghost" id="out">Sign out</button></span></header>';
   h += '<div class="kpis"><div class="kpi"><b>' + n + '</b><span>Responses</span></div><div class="kpi"><b>' + (ovMean == null ? '–' : ovMean.toFixed(2)) + '</b><span>Overall (1 to 5)</span></div><div class="kpi"><b>' + (nxMean == null ? '–' : nxMean.toFixed(2)) + '</b><span>Likely to attend next MCARE (1 to 5)</span></div>' + (GIFTS ? '<div class="kpi"><b>' + GIFTS.claimed + '</b><span>Gifts collected (' + GIFTS.issued + ' codes issued)</span></div>' : '') + '</div>';
-  h += '<div class="card"><h2>Ratings (mean, 1 to 5)</h2>';
-  S.sections.forEach(function(s){
-    var qs = s.questions.filter(function(q){ return q.type === 'rating'; }); if (!qs.length) return;
-    h += '<div class="sec">' + esc(s.title) + '</div>';
-    qs.forEach(function(q){
-      var v = R.map(function(r){ return r[q.id]; }).filter(function(x){ return typeof x === 'number'; });
-      var na = R.filter(function(r){ return r[q.id] === 'na'; }).length;
-      var m = v.length ? v.reduce(function(a,b){ return a + b; }, 0) / v.length : 0;
-      h += '<div class="r"><span>' + esc(q.text) + '<small>' + v.length + ' rated' + (na ? ' · ' + na + ' N/A' : '') + '</small></span><div class="track"><i style="width:' + (m / 5 * 100) + '%"></i></div><b>' + (v.length ? m.toFixed(2) : '–') + '</b></div>';
-    });
+  var G = groups();
+  h += '<div class="flt"><label for="fl">Show responses from:</label><select id="fl"><option value="all"' + (FL === 'all' ? ' selected' : '') + '>Everyone (' + RA.length + ')</option>' + G.map(function(g){ var c = RA.filter(function(r){ return inG(r, g.q.id, g.o); }).length; return c ? '<option value="' + esc(g.k) + '"' + (FL === g.k ? ' selected' : '') + '>' + esc(g.label) + ' (' + c + ')</option>' : ''; }).join('') + '</select>' + (FL !== 'all' ? '<span style="font-weight:400;color:var(--slate)">All figures below use this group only.</span>' : '') + '</div>';
+  var RQ = ratingQs();
+  // distribution of each rating
+  h += '<div class="card"><h2>Rating distribution (1 to 5)</h2><div class="lg">' + [1,2,3,4,5].map(function(k){ return '<span><i style="background:' + C5[k - 1] + '"></i>' + k + '</span>'; }).join('') + '<span style="color:var(--slate)">Right column: mean, and share rating 4 or 5</span></div>';
+  S.sections.forEach(function(sct){ var qs = sct.questions.filter(function(q){ return q.type === 'rating'; }); if (!qs.length || sct.separate) return;
+    h += '<div class="sec">' + esc(sct.title) + '</div>';
+    qs.forEach(function(q){ var t = stat(R, q), na = R.filter(function(r){ return r[q.id] === 'na'; }).length;
+      h += '<div class="r5"><span>' + esc(q.text) + '<small>' + t.n + ' rated' + (na ? ' · ' + na + ' N/A' : '') + '</small></span><div class="bar5">' + (t.n ? t.c.map(function(c, k){ return c ? '<i style="width:' + (100 * c / t.n) + '%;background:' + C5[k] + '" title="' + (k + 1) + ': ' + c + '"></i>' : ''; }).join('') : '') + '</div><b>' + (t.m == null ? '–' : t.m.toFixed(2)) + '<small>' + pct(t.top) + ' gave 4–5</small></b></div>'; });
   });
   h += '</div>';
+  // needs attention
+  var ranked = RQ.map(function(q){ return {q: q, t: stat(R, q)}; }).filter(function(x){ return x.t.n; }).sort(function(a, b){ return a.t.m - b.t.m; });
+  if (ranked.length) {
+    h += '<div class="card"><h2>Lowest-rated items</h2><p class="note">The five items with the lowest mean. "1–2" is the share of people who were dissatisfied.</p><div class="tw"><table class="cmp"><tr><th>Item</th><th>Mean</th><th>Rated 1–2</th><th>n</th></tr>' + ranked.slice(0, 5).map(function(x){ return '<tr><td>' + esc(x.q.text) + '</td><td>' + x.t.m.toFixed(2) + '</td><td>' + pct(x.t.low) + '</td><td>' + x.t.n + '</td></tr>'; }).join('') + '</table></div></div>';
+  }
+  // compare groups
+  var cq = qById(CMP);
+  if (cq) {
+    var cols = cq.options.map(function(o){ return {o: o, R: R.filter(function(r){ return inG(r, CMP, o); })}; }).filter(function(c){ return c.R.length; });
+    h += '<div class="card"><h2>Compare groups</h2><p class="note">Mean rating in each group (number of answers in brackets). Groups with fewer than 5 answers are shown in grey; treat them with care.</p><div class="flt" style="margin:0 0 8px"><label for="cmp">Compare by:</label><select id="cmp">' + ['region', 'position', 'inst', 'times', 'roles'].map(function(id){ return qById(id) ? '<option value="' + id + '"' + (id === CMP ? ' selected' : '') + '>' + ({region: 'Region', position: 'Position', inst: 'Institution', times: 'Times attended', roles: 'Role'})[id] + '</option>' : ''; }).join('') + '</select></div>';
+    h += '<div class="tw"><table class="cmp"><tr><th>Item</th><th>All<br>(' + n + ')</th>' + cols.map(function(c){ return '<th>' + esc(c.o) + '<br>(' + c.R.length + ')</th>'; }).join('') + '</tr>';
+    RQ.forEach(function(q){ var a = stat(R, q); h += '<tr><td>' + esc(q.text) + '</td><td><b>' + (a.m == null ? '–' : a.m.toFixed(2)) + '</b></td>' + cols.map(function(c){ var t = stat(c.R, q); if (t.m == null) return '<td>–</td>'; var d = a.m == null ? 0 : t.m - a.m;
+      return '<td style="' + (t.n < 5 ? 'color:#B9C1C6' : (d <= -0.3 ? 'color:#BE654C;font-weight:600' : d >= 0.3 ? 'color:#0F6E6B;font-weight:600' : '')) + '">' + t.m.toFixed(2) + '</td>'; }).join('') + '</tr>'; });
+    h += '</table></div><p class="note" style="margin-top:8px">Teal: at least 0.3 above the overall mean. Rust: at least 0.3 below.</p></div>';
+  }
+  // strengths vs weaknesses
+  var sq = qById('strengths'), wq = qById('weaknesses');
+  if (sq && wq) {
+    var ns = R.filter(function(r){ return Array.isArray(r.strengths); }).length, nw = R.filter(function(r){ return Array.isArray(r.weaknesses); }).length;
+    var rows = sq.options.map(function(o){ return {o: o, s: R.filter(function(r){ return inG(r, 'strengths', o); }).length, w: R.filter(function(r){ return inG(r, 'weaknesses', o); }).length}; }).sort(function(a, b){ return (b.s - b.w) - (a.s - a.w); });
+    h += '<div class="card"><h2>Strengths and weaknesses</h2><p class="note">Share of respondents who named each factor as a strength (' + ns + ' answered) or a weakness (' + nw + ' answered). Sorted from most net-positive.</p><div class="sw" style="border-top:0;font-size:11px;font-weight:700;color:var(--graphite)"><span>STRENGTH</span><span></span><span>WEAKNESS</span><span></span></div>' +
+      rows.map(function(x){ return '<div style="font-size:13px;font-weight:600;padding-top:6px">' + esc(x.o) + '</div><div class="sw" style="border-top:0;padding-top:2px"><div class="track"><i style="width:' + (ns ? 100 * x.s / ns : 0) + '%"></i></div><b>' + x.s + '</b><div class="track"><i class="w" style="width:' + (nw ? 100 * x.w / nw : 0) + '%"></i></div><b>' + x.w + '</b></div>'; }).join('') + '</div>';
+  }
   S.sections.forEach(function(s){ s.questions.filter(function(q){ return q.type === 'choice'; }).forEach(function(q){
     h += '<div class="card"><h2>' + esc(q.text) + '</h2>';
     q.options.forEach(function(o){ var c = R.filter(function(r){ return r[q.id] === o; }).length;
@@ -106,6 +152,8 @@ function show(R){
   var OQ = []; S.sections.forEach(function(s){ if (s.separate) OQ = s.questions; });
   if (OQ.length) h += '<div class="card"><h2>Symposium organizer volunteers · ' + ORGS.length + '</h2>' + (ORGS.length ? ORGS.map(function(o){ return '<div class="c"><b>' + esc([o.org_first, o.org_last].filter(Boolean).join(' ')) + '</b>' + (o.org_position ? ', ' + esc(o.org_position) : '') + (o.org_affil ? ', ' + esc(o.org_affil) : '') + '<br>' + esc(o.org_email || '') + (o.org_topic ? '<br><span style="color:var(--slate)">Topic: ' + esc(o.org_topic) + '</span>' : '') + '</div>'; }).join('') : '<div class="c" style="color:var(--slate)">None yet.</div>') + '</div>';
   app.innerHTML = h;
+  document.getElementById('fl').onchange = function(){ FL = this.value; show(RA); };
+  if (document.getElementById('cmp')) document.getElementById('cmp').onchange = function(){ CMP = this.value; show(RA); };
   document.getElementById('out').onclick = function(){ forget(); login(); };
   document.getElementById('csv').onclick = function(){
     var cols = ['id', 'created_at']; S.sections.forEach(function(s){ if (!s.separate) s.questions.forEach(function(q){ cols.push(q.id); }); });
